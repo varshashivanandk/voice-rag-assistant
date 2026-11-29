@@ -53,7 +53,6 @@ def retrieve(understanding, domain=None, top_k=TOP_K, min_score=MIN_SCORE):
         "error": None,
         "chunks": chunks,
         "filtered_out": len(ranked) - len(kept),
-        # Milestone 3 transparency: the closest chunks that were rejected (below min_score)
         "rejected": [{"filename": h["filename"], "domain": h["domain"], "page": h["page"],
                       "section": h.get("section"), "chunk_id": h["chunk_id"], "score": h["score"],
                       "text": h["text"]} for h in ranked if h["score"] < min_score][:3],
