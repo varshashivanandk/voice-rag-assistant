@@ -1,5 +1,3 @@
-// All calls to the Flask backend.
-
 export async function getDocuments() {
   const response = await fetch("/api/documents");
   return response.json();
@@ -18,11 +16,21 @@ export async function uploadFiles(files, domain) {
   return response.json();
 }
 
-export async function askQuestion(question, domain) {
+
+export async function askQuestion(question, domain, sessionId, clarificationReply = false) {
   const response = await fetch("/api/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question, domain }),
+    body: JSON.stringify({
+      question,
+      domain,
+      session_id: sessionId,
+      clarification_reply: clarificationReply,
+    }),
   });
   return response.json();
+}
+
+export async function clearSession(sessionId) {
+  await fetch(`/api/session/${sessionId}`, { method: "DELETE" });
 }
