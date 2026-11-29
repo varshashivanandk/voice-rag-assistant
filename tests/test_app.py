@@ -1,6 +1,3 @@
-# Tests for ingestion and retrieval.  Run:  pytest
-# They use a temporary data folder, so the real knowledge base is not touched.
-
 import os
 import sys
 import tempfile
@@ -10,10 +7,10 @@ PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_DIR)
 os.chdir(PROJECT_DIR)
 
-import pytest  # noqa: E402
+import pytest
 
-from app import app  # noqa: E402
-from ingestion import extract_text, split_into_chunks  # noqa: E402
+from app import app
+from ingestion import extract_text, split_into_chunks
 
 SAMPLE_FILES = [os.path.join("sample_docs", d, f)
                 for d in sorted(os.listdir("sample_docs"))
@@ -42,7 +39,7 @@ def test_chunks_respect_size_and_overlap():
     chunks = split_into_chunks(text, chunk_size=200, overlap=40)
     assert all(len(c) <= 200 for c in chunks)
     last_sentence_of_first = chunks[0].split(". ")[-1]
-    assert chunks[1].startswith(last_sentence_of_first.rstrip("."))   # overlap
+    assert chunks[1].startswith(last_sentence_of_first.rstrip("."))
 
 
 def test_upload_all_sample_files(client):

@@ -1,7 +1,3 @@
-# Milestone 2 tests: agents and orchestration. Run:  pytest
-# (runs after test_app.py, which already loads the sample documents)
-# The LLM is replaced by a fake function, so these tests need no API key and no internet.
-
 import os
 import sys
 import tempfile
@@ -11,11 +7,11 @@ PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_DIR)
 os.chdir(PROJECT_DIR)
 
-import pytest  # noqa: E402
+import pytest
 
-import vector_store  # noqa: E402
-from agents import llm, orchestrator, query_understanding, response_agent, retrieval_agent  # noqa: E402
-from app import app, ingest_file  # noqa: E402
+import vector_store
+from agents import llm, orchestrator, query_understanding, response_agent, retrieval_agent
+from app import app, ingest_file
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -29,14 +25,12 @@ def knowledge_base():
 
 @pytest.fixture
 def fake_llm(monkeypatch):
-    """Fake LLM: answers using passage [1], or says the context is not enough."""
     replies = {"answer": "Employees get 10 days of sick leave per year [1]."}
     monkeypatch.setenv("GROQ_API_KEY", "test")
     monkeypatch.setattr(llm, "chat", lambda system, user, max_tokens=600: replies["answer"])
     return replies
 
 
-# ---------------------------------------------------------------- Query Understanding Agent
 @pytest.mark.parametrize("query, expected", [
     ("How many days of sick leave do I get?", "factual"),
     ("How do I factory reset the thermostat?", "procedural"),
@@ -56,7 +50,6 @@ def test_comparative_routing_splits_items():
     assert result["routing"]["sub_queries"] == ["AirPure P3", "AirPure P5"]
 
 
-# ---------------------------------------------------------------- Retrieval Agent
 def test_retrieval_ranks_and_keeps_metadata():
     result = retrieval_agent.retrieve(query_understanding.understand("How do I factory reset the thermostat?"))
     scores = [c["score"] for c in result["chunks"]]
@@ -69,11 +62,9 @@ def test_retrieval_ranks_and_keeps_metadata():
 def test_retrieval_filters_low_confidence():
     understanding = query_understanding.understand("What is the dress code on Fridays?")
     assert retrieval_agent.retrieve(understanding)["status"] == "no_results"
-    # the threshold is configurable
     assert retrieval_agent.retrieve(understanding, min_score=0.0)["status"] == "ok"
 
 
-# ---------------------------------------------------------------- Response Generation Agent
 def test_response_has_sources_and_confidence(fake_llm):
     understanding = query_understanding.understand("How many days of sick leave do I get?")
     result = response_agent.generate(understanding, retrieval_agent.retrieve(understanding))
@@ -89,7 +80,6 @@ def test_response_not_found_when_llm_says_insufficient(fake_llm):
     assert result["status"] == "not_found" and result["sources"] == []
 
 
-# ---------------------------------------------------------------- Orchestration
 def test_pipeline_end_to_end(fake_llm):
     result = orchestrator.handle_query("How many days of sick leave do I get?")
     assert result["status"] == "answered"
