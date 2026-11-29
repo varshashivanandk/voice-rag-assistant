@@ -13,6 +13,17 @@ User Query → Query Understanding Agent → Retrieval Agent → Response Genera
 - **Response Generation Agent:** grounded answer from the retrieved chunks (Groq LLM), with source attribution and a confidence indicator.
 - **Orchestrator:** runs the three agents in order, with error handling.
 
+**Milestone 3:** conversation, clarification, voice and transparency:
+
+```
+User Query → Conversation Memory → Query Understanding → Clarification check → Retrieval → Response Generation
+```
+
+- **Clarification Agent:** detects ambiguous or multi-part questions, asks a targeted follow-up question with options, and refines the question after the user replies.
+- **Conversation Memory Agent:** keeps each conversation's history and rewrites follow-ups ("what about casual leave?") into complete questions.
+- **Voice input and text-to-speech:** ask by speaking (Web Speech API); answers are read aloud while the text is shown.
+- **Response Transparency Panel:** shows the retrieved chunks, relevance scores and citation references next to every answer.
+
 **Built with:** Python + Flask, ChromaDB, SQLite, Groq API (LLM), React + Vite (frontend).
 
 ![Architecture](docs/system_architecture.jpeg)
@@ -44,7 +55,7 @@ The first run downloads the embedding model (about 80 MB).
 ## Tests and evaluation
 
 ```bash
-pytest                      # 23 tests (Milestone 1 + Milestone 2); no API key needed
+pytest                      # 35 tests (Milestones 1-3); no API key needed
 python evaluate.py          # Milestone 1 retrieval evaluation -> evaluation/results.md
 python evaluate_agents.py   # Milestone 2 evaluation -> evaluation/milestone2_results.md
 ```
@@ -58,6 +69,8 @@ ingestion.py                text extraction, cleaning, chunking
 vector_store.py             embeddings + ChromaDB (store and search)
 database.py                 SQLite list of uploaded documents
 agents/
+  memory_agent.py           M3 Conversation Memory Agent
+  clarification_agent.py    M3 Clarification Agent
   query_understanding.py    M2.1 Query Understanding Agent
   retrieval_agent.py        M2.2 Retrieval Agent
   response_agent.py         M2.3 Response Generation Agent
@@ -65,7 +78,11 @@ agents/
   schemas.py                standard request/response format between agents
   prompts.py                LLM prompts
   llm.py                    Groq API wrapper
-frontend/                   React app (upload, ask, answers with sources and confidence)
+frontend/                   React app
+  src/components/ChatPanel.jsx          conversation, voice input, read-aloud
+  src/components/ClarificationCard.jsx  follow-up question with options
+  src/components/TransparencyPanel.jsx  retrieved chunks, scores, citations
+  src/hooks/useSpeech.js                Web Speech API (speech-to-text, text-to-speech)
 evaluate.py                 Milestone 1 retrieval evaluation
 evaluate_agents.py          Milestone 2 evaluation
 sample_docs/                test documents: 2 domains x 4 file types
@@ -82,7 +99,9 @@ docs/                       research, architecture, tech stack, evaluations
 | GET | `/api/documents` | List uploaded documents |
 | GET | `/api/domains` | List domains |
 | POST | `/api/search` | `{"question", "top_k", "domain"}` → most relevant chunks with scores |
-| POST | `/api/ask` | `{"question", "domain"}` → answer, query type, sources, confidence (multi-agent pipeline) |
+| POST | `/api/ask` | `{"question", "domain", "session_id", "clarification_reply"}` → answer, query type, sources, confidence, clarification, memory, transparency data |
+| GET | `/api/session/<id>` | Conversation history of a session |
+| DELETE | `/api/session/<id>` | Clear a conversation (New conversation button) |
 
 ## Results
 
@@ -93,4 +112,6 @@ docs/                       research, architecture, tech stack, evaluations
 | 2 | Retrieval Agent, 40 questions | factual 14/16, procedural 8/8, comparative 7/8, unavailable 7/8 |
 | 2 | End-to-end answers (Groq `openai/gpt-oss-120b`), 14 questions | 12 of 14 passed |
 
-Details are in [`docs/5_milestone2_agents.md`](docs/5_milestone2_agents.md).
+Details are in [`docs/5_milestone2_agents.md`](docs/5_milestone2_agents.md) and [`docs/6_milestone3.md`](docs/6_milestone3.md).
+
+Voice input needs Chrome or Edge and microphone permission (allowed on localhost).

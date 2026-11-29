@@ -7,7 +7,7 @@ The diagram has five layers:
 | Layer | What it contains |
 |---|---|
 | User Interface (React + Vite; HTML/CSS/JS in Milestone 1) | Voice input (Speech-to-Text), query & results interface, voice response (Text-to-Speech), knowledge base management UI |
-| Backend / API (Flask) | Flask routes in `app.py`: `POST /api/upload`, `GET /api/documents`, `GET /api/domains`, `POST /api/search`, `POST /api/ask` (Milestone 2) |
+| Backend / API (Flask) | Flask routes in `app.py`: `POST /api/upload`, `GET /api/documents`, `GET /api/domains`, `POST /api/search`, `POST /api/ask` (Milestone 2), `GET`/`DELETE /api/session/<id>` (Milestone 3) |
 | Ingestion Pipeline (`ingestion.py`) | 1. Upload & storage → 2. Text extraction → 3. Cleaning & normalisation → 4. Chunking → 5. Embedding generation → 6. Storing |
 | AI Agent Layer | Multi-agent orchestrator; Retrieval, Conversation Memory, Query Understanding, Clarification and Response Generation agents; RAG retrieval pipeline; LLM; response & citation generation; confidence & retrieval transparency; knowledge base update; query analytics & knowledge gap detection |
 | Storage | File storage (`data/uploads`), metadata DB (SQLite), vector database (ChromaDB), query log (later) |
@@ -17,7 +17,7 @@ The diagram has five layers:
 | Component | Where | Status |
 |---|---|---|
 | Knowledge Base Management UI (upload, document list) | `frontend/src/components/UploadPanel.jsx` (React) | Built (M1, React in M2) |
-| Query & results interface (answer, sources, confidence) | `frontend/src/components/AskPanel.jsx`, `AnswerCard.jsx` | Built (M2) |
+| Query & results interface (conversation, answer, sources, confidence) | `frontend/src/components/ChatPanel.jsx`, `AnswerCard.jsx` | Built (M2, conversation in M3) |
 | Backend / API layer | `app.py` (Flask) | Built (M1, `/api/ask` in M2) |
 | Document upload & storage | `app.py` → `data/uploads/` | Built (M1) |
 | Text extraction (PDF, DOCX, TXT, CSV) | `ingestion.py` | Built (M1) |
@@ -32,10 +32,10 @@ The diagram has five layers:
 | Multi-agent orchestrator | `agents/orchestrator.py` | Built (M2) |
 | LLM / foundation model | Groq `openai/gpt-oss-120b`, `agents/llm.py` | Built (M2) |
 | Response & citation generation | `agents/response_agent.py` | Built (M2) |
-| Confidence & retrieval transparency | confidence indicator + scores in UI | Built (M2) |
-| Clarification Agent | ambiguous queries are detected and marked (M2) | Later (M3) |
-| Conversation Memory Agent | – | Later |
-| Voice input / voice response (Web Speech API) | – | Later |
+| Confidence & retrieval transparency | confidence indicator (M2) + Response Transparency Panel `TransparencyPanel.jsx` (M3) | Built (M2, M3) |
+| Clarification Agent | `agents/clarification_agent.py`, `ClarificationCard.jsx` | Built (M3) |
+| Conversation Memory Agent | `agents/memory_agent.py` | Built (M3) |
+| Voice input / voice response (Web Speech API) | `frontend/src/hooks/useSpeech.js` | Built (M3) |
 | Query analytics & knowledge gap detection | – | Later |
 | Knowledge base update module | – | Later |
 
@@ -51,7 +51,7 @@ The diagram has five layers:
 
 ## Orchestration flow (designed in M1)
 
-The Milestone 2 implementation runs Query Understanding → Retrieval → Response Generation; Memory and Clarification come later. See `5_milestone2_agents.md`.
+Implemented: Milestone 2 runs Query Understanding → Retrieval → Response Generation; Milestone 3 adds Conversation Memory before it and the Clarification check after Query Understanding. See `5_milestone2_agents.md` and `6_milestone3.md`.
 
 ```
 Question (typed, or spoken → SpeechRecognition)
@@ -77,7 +77,7 @@ Upload → check file type → save file → extract text → clean
 Question → embedding → ChromaDB top 5 (cosine similarity) → chunks with scores (low relevance below 0.45)
 ```
 
-Implemented in Milestone 1: every step above. Implemented in Milestone 2: Query Understanding → Retrieval Agent → Response Generation (Groq) → answer with sources and confidence (`/api/ask`). Voice response comes later.
+Implemented in Milestone 1: every step above. Implemented in Milestone 2: Query Understanding → Retrieval Agent → Response Generation (Groq) → answer with sources and confidence (`/api/ask`). Implemented in Milestone 3: spoken questions (SpeechRecognition), follow-up rewriting (Memory), clarification, answers read aloud (speechSynthesis) and the transparency panel.
 
 ## Data models
 
