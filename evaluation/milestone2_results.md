@@ -111,7 +111,7 @@ Top-5 search (more for comparative queries), ranked by score, chunks below 0.45 
 
 ## 3. End-to-end: Response Generation Agent through the orchestrator
 
-**Passed: 12 of 14** (status as expected, answer contains the key fact, expected document cited; unavailable questions must return 'not found')
+**Passed: 12 of 14** 
 
 | Question | Type | Status | Confidence | Sources | Words | Pass | Answer |
 |---|---|---|---|---|---|---|---|
