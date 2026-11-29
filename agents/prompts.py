@@ -38,9 +38,53 @@ TYPE_INSTRUCTIONS = {
 
 ANSWER_USER = """Question type: {query_type}
 Instruction: {instruction}
-
+{conversation}
 Context:
 {context}
 
 Question: {query}
 Answer:"""
+
+
+# ---------------------------------------------------------------- Conversation Memory Agent (Milestone 3)
+REWRITE_SYSTEM = """You rewrite follow-up questions in a conversation so they can be understood on their own.
+Use the conversation history to replace words like "it", "that", "they", "what about ..." with what they refer to.
+Keep the user's meaning. Do not answer the question.
+If the question is already complete on its own, return it unchanged.
+Reply with the rewritten question only."""
+
+REWRITE_USER = """Conversation history:
+{history}
+
+Follow-up question: {query}
+Standalone question:"""
+
+
+# ---------------------------------------------------------------- Clarification Agent (Milestone 3)
+CLARIFY_SYSTEM = """You help a document question-answering system ask the user a short follow-up question
+when their question cannot be answered yet. You are given the question, why it needs clarification
+(ambiguous = too vague; incomplete = says what is wanted but not about which policy/product;
+missing_context = refers to something like "it" that was never mentioned) and topics found in the knowledge base.
+Write ONE short, friendly question that asks ONLY for the missing information, and 2 to 4 answer options
+taken from the topics. Reply only with JSON in this format: {"question": "...", "options": ["...", "..."]}"""
+
+CLARIFY_USER = """Question: {query}
+Reason: {kind}
+Topics found in the knowledge base: {topics}
+JSON:"""
+
+REFINE_SYSTEM = """Combine a user's original question and their answer to a clarifying question into ONE
+clear, complete question that can be searched in a knowledge base. Reply with the question only."""
+
+REFINE_USER = """Original question: {original}
+Clarifying question asked: {asked}
+User's answer: {reply}
+Complete question:"""
+
+
+# Added to ANSWER_USER when the question is a follow-up (Milestone 3, Conversation Memory)
+CONVERSATION_BLOCK = """
+Conversation so far (ONLY to understand what the question refers to; it is NOT a source of facts,
+answer only from the numbered context):
+{history}
+"""
