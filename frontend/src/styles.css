@@ -39,3 +39,53 @@ th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #eee; word
 .sources ul { margin: 4px 0 0; padding-left: 18px; }
 .chunk { border-left: 3px solid #ccc; background: #fafafa; padding: 6px 10px; margin: 6px 0; font-size: 13px; }
 .meta { color: #666; font-size: 12px; margin: 0; }
+
+
+.chat-header { display: flex; justify-content: space-between; align-items: center; }
+button.secondary { background: white; color: #3157d5; }
+.turns { max-height: 65vh; overflow-y: auto; padding-right: 4px; }
+.hint { color: #777; font-size: 13px; }
+.turn { margin-bottom: 18px; }
+.user-message { background: #3157d5; color: white; padding: 8px 12px; border-radius: 12px 12px 2px 12px; margin: 0 0 6px auto; width: fit-content; max-width: 80%; }
+.understood { font-size: 12px; color: #666; font-style: italic; text-align: right; margin: 0 0 6px; }
+.part-title { font-weight: bold; margin: 0 0 6px; }
+.answer-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; }
+.answer-row .answer { flex: 3; margin-top: 0; }
+.text.speaking { background: #fff8e1; }
+.options { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+button.option { background: #eef3ff; color: #3157d5; border-color: #c9d6fb; border-radius: 16px; font-size: 13px; }
+.composer { margin-top: 12px; }
+.voice-options { font-size: 13px; }
+label.inline { display: flex; align-items: center; gap: 6px; margin: 0; }
+button.mic { background: white; color: black; min-width: 44px; }
+button.mic.listening { background: #c0392b; color: white; }
+
+.transparency { flex: 2; min-width: 0; background: #fafbfc; border: 1px solid #e3e6ec; border-radius: 6px; padding: 10px; font-size: 12px; }
+.transparency h3 { font-size: 13px; margin: 0 0 6px; }
+.source-chunk { border-left: 3px solid #ccc; padding: 4px 8px; margin: 8px 0; background: white; }
+.source-chunk.cited { border-left-color: #1f8a4c; }
+.chunk-head { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.citation { font-weight: bold; color: #3157d5; }
+.file { flex: 1; overflow-wrap: anywhere; }
+.cited-badge { background: #e3f5ea; color: #1f8a4c; }
+.score-row { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.score-bar { flex: 1; height: 5px; background: #eee; border-radius: 3px; overflow: hidden; }
+.score-bar div { height: 100%; background: #3157d5; }
+.chunk-text { margin: 4px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.chunk-text.open { display: block; }
+.trace { margin-top: 8px; }
+@media (max-width: 1100px) { .answer-row { flex-direction: column; } .transparency { width: 100%; box-sizing: border-box; } }
+label.inline input { display: inline; width: auto; margin: 0; }
+
+
+.voice-status { font-size: 13px; min-height: 18px; }
+.listening-dot { color: #c0392b; font-weight: bold; }
+.warning { color: #b26a00; font-size: 13px; }
+.playback { display: inline-flex; gap: 4px; }
+.voice-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; background: #fafbfc; border: 1px solid #e3e6ec; border-radius: 6px; padding: 10px; font-size: 13px; }
+.voice-settings select, .voice-settings input[type=range] { display: block; width: 100%; margin-top: 4px; }
+button.cite { background: none; border: none; color: #3157d5; padding: 0 1px; font-size: inherit; font-weight: bold; cursor: pointer; }
+.panel-toggle { width: 100%; text-align: left; background: none; border: none; color: #1d2433; font-size: 12px; font-weight: bold; padding: 2px 0; cursor: pointer; }
+.panel-body { margin-top: 6px; }
+.source-chunk.highlighted { outline: 2px solid #3157d5; }
+.source-chunk.rejected { border-left-color: #c0392b; opacity: 0.75; }

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { uploadFiles } from "../api";
 
-// Knowledge base management: upload documents and show the document list.
 export default function UploadPanel({ documents, onUploaded }) {
   const [domain, setDomain] = useState("general");
   const [files, setFiles] = useState([]);
@@ -38,7 +37,6 @@ export default function UploadPanel({ documents, onUploaded }) {
           {busy ? "Uploading…" : "Upload"}
         </button>
       </div>
-
       {messages.map((m, i) => (
         <p key={i} className={m.ok ? "ok" : "error"}>
           {m.ok ? `✔ ${m.filename}: ${m.num_chunks} chunks indexed` : `✘ ${m.filename}: ${m.error}`}

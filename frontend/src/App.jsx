@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { getDocuments, getDomains } from "./api";
 import UploadPanel from "./components/UploadPanel";
-import AskPanel from "./components/AskPanel";
+import ChatPanel from "./components/ChatPanel";
 
 export default function App() {
   const [documents, setDocuments] = useState([]);
   const [domains, setDomains] = useState([]);
 
-  // Load the document list and domain names from the backend
   async function refresh() {
     setDocuments(await getDocuments());
     setDomains(await getDomains());
@@ -29,7 +28,7 @@ export default function App() {
       </header>
       <main>
         <UploadPanel documents={documents} onUploaded={refresh} />
-        <AskPanel domains={domains} />
+        <ChatPanel domains={domains} />
       </main>
     </>
   );
