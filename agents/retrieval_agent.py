@@ -20,7 +20,7 @@ def retrieve(understanding, domain=None, top_k=TOP_K, min_score=MIN_SCORE):
             hits = vector_store.search(query, top_k, domain)
     except Exception as error:
         return {"agent": AGENT, "status": "error", "error": f"Search failed: {error}",
-                "chunks": [], "filtered_out": 0, "top_score": 0.0, "min_score": min_score}
+                "chunks": [], "filtered_out": 0, "rejected": [], "top_score": 0.0, "min_score": min_score}
 
     # Remove duplicates (same chunk found by several searches): keep its best score
     best = {}
@@ -42,6 +42,7 @@ def retrieve(understanding, domain=None, top_k=TOP_K, min_score=MIN_SCORE):
         "filename": h["filename"],
         "domain": h["domain"],
         "page": h["page"],
+        "section": h.get("section"),
         "score": h["score"],
         "text": h["text"],
     } for i, h in enumerate(kept)]
@@ -52,6 +53,10 @@ def retrieve(understanding, domain=None, top_k=TOP_K, min_score=MIN_SCORE):
         "error": None,
         "chunks": chunks,
         "filtered_out": len(ranked) - len(kept),
+        # Milestone 3 transparency: the closest chunks that were rejected (below min_score)
+        "rejected": [{"filename": h["filename"], "domain": h["domain"], "page": h["page"],
+                      "section": h.get("section"), "chunk_id": h["chunk_id"], "score": h["score"],
+                      "text": h["text"]} for h in ranked if h["score"] < min_score][:3],
         "top_score": ranked[0]["score"] if ranked else 0.0,
         "min_score": min_score,
     }

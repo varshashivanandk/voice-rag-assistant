@@ -132,11 +132,21 @@ def split_into_chunks(text, chunk_size=CHUNK_SIZE, overlap=CHUNK_OVERLAP):
 
 # All steps together
 def file_to_chunks(filename, file_bytes):
-    """Returns a list of chunks: {"text": ..., "page": ...}"""
+    """Returns a list of chunks: {"text": ..., "page": ..., "section": ...}"""
     chunks = []
     for piece in extract_text(filename, file_bytes):
         text = clean_text(piece["text"])
         for section in split_into_sections(text):
+            heading = section_heading(section)
             for chunk_text in split_into_chunks(section):
-                chunks.append({"text": chunk_text, "page": piece["page"]})
+                chunks.append({"text": chunk_text, "page": piece["page"], "section": heading})
     return chunks
+
+
+def section_heading(section):
+    """The heading of a section (its first line, if that line is a heading), e.g. 'Sick Leave'.
+    Stored with each chunk so answers can show which section they came from (Milestone 3)."""
+    first_line = section.split("\n")[0].strip()
+    if is_heading(first_line):
+        return re.sub(r"^\d+[.)]?\s*", "", first_line).title()
+    return ""

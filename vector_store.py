@@ -29,6 +29,7 @@ def add_chunks(doc_id, filename, domain, chunks):
             "filename": filename,
             "domain": domain,
             "chunk_index": i,
+            "section": c.get("section") or "",   # heading of the section (Milestone 3)
             "page": c["page"] or 0,   # 0 means no page number because Chroma doesn't allow None
         } for i, c in enumerate(chunks)],
     )
@@ -55,6 +56,7 @@ def search(question, top_k=TOP_K, domain=None):
             "filename": meta["filename"],
             "domain": meta["domain"],
             "page": meta["page"] or None,
+            "section": meta.get("section") or None,
             "score": round(score, 3),
             "low_relevance": score < MIN_SCORE,
         })
