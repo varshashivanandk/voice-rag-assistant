@@ -4,13 +4,14 @@ import uuid
 from flask import Flask, jsonify, request
 
 import database
+from agents import memory_agent
 from agents.orchestrator import handle_query
 import vector_store
 from config import ALLOWED_EXTENSIONS, UPLOAD_DIR
 from ingestion import file_to_chunks
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024   # max upload size: 25 MB
+app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
 
 
 @app.route("/")
@@ -18,9 +19,7 @@ def home():
     return jsonify({"message": "API is running. Open the React frontend at http://localhost:5173"})
 
 
-# Knowledge base ingestion
 def ingest_file(filename, file_bytes, domain):
-    """Upload pipeline: check type -> save file -> extract/clean/chunk -> embed + store."""
     extension = filename.rsplit(".", 1)[-1].lower()
     if extension not in ALLOWED_EXTENSIONS:
         raise ValueError("Only PDF, DOCX, TXT and CSV files are allowed")
@@ -60,27 +59,36 @@ def domains():
     return jsonify(database.list_domains())
 
 
-#RAG retrieval
 @app.route("/api/search", methods=["POST"])
 def search():
-    """Semantic search: returns the most relevant chunks and their similarity scores."""
     data = request.get_json()
     hits = vector_store.search(data["question"], int(data.get("top_k", 5)), data.get("domain") or None)
     return jsonify(hits)
 
 
-# Milestone 2: multi-agent query resolution
 @app.route("/api/ask", methods=["POST"])
 def ask():
-    """Query Understanding -> Retrieval -> Response Generation -> final answer with sources."""
     data = request.get_json() or {}
     result = handle_query(
         data.get("question", ""),
         domain=data.get("domain") or None,
         top_k=int(data.get("top_k", 5)),
         min_score=float(data.get("min_score", 0.45)),
+        session_id=data.get("session_id"),
+        clarification_reply=bool(data.get("clarification_reply")),
     )
     return jsonify(result)
+
+
+@app.route("/api/session/<session_id>", methods=["GET"])
+def session_history(session_id):
+    return jsonify(memory_agent.get_history(session_id))
+
+
+@app.route("/api/session/<session_id>", methods=["DELETE"])
+def clear_session(session_id):
+    memory_agent.clear(session_id)
+    return jsonify({"cleared": session_id})
 
 
 if __name__ == "__main__":

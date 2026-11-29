@@ -1,12 +1,3 @@
-# M2.3 Response Generation Agent
-#
-# 1. Builds a prompt with the retrieved chunks as numbered context [1], [2], ...
-# 2. Asks the LLM (Groq) to answer using ONLY that context, with a style per query type.
-# 3. Adds source attribution (document, page, chunk id, score) for each [n].
-# 4. Calculates a confidence indicator from the retrieval scores.
-# 5. If nothing relevant was found, or the LLM says the context is not enough,
-#    it tells the user that sufficient information was not found.
-
 import re
 
 from agents import llm, prompts
@@ -17,7 +8,6 @@ NOT_FOUND_MESSAGE = ("Sorry, I couldn't find enough information in the knowledge
 
 
 def confidence_indicator(chunks, cited_numbers):
-    """Application-level confidence, based on retrieval quality and supporting context."""
     if not chunks:
         return {"level": "None", "score": 0.0, "reason": "No relevant information found."}
     top = chunks[0]["score"]
@@ -46,7 +36,7 @@ def not_found(reason):
             "sources": [], "confidence": {"level": "None", "score": 0.0, "reason": reason}}
 
 
-def generate(understanding, retrieval):
+def generate(understanding, retrieval, conversation=""):
     chunks = retrieval["chunks"]
     if not chunks:
         return not_found("No chunk scored above the relevance threshold.")
@@ -57,6 +47,7 @@ def generate(understanding, retrieval):
         instruction=prompts.TYPE_INSTRUCTIONS.get(query_type, prompts.TYPE_INSTRUCTIONS["factual"]),
         context=build_context(chunks),
         query=understanding["normalized_query"],
+        conversation=prompts.CONVERSATION_BLOCK.format(history=conversation) if conversation else "",
     )
 
     try:
@@ -67,14 +58,12 @@ def generate(understanding, retrieval):
                 "sources": [source(i, c) for i, c in enumerate(chunks, start=1)],
                 "confidence": confidence_indicator(chunks, [])}
 
-    # Clean up the model's formatting: 【1】 -> [1], unusual spaces -> normal spaces
     answer = re.sub(r"[【\[]\s*(\d+)\s*[】\]]", r"[\1]", answer)
     answer = answer.replace("\u202f", " ").replace("\u00a0", " ")
 
     if prompts.NOT_FOUND_TOKEN in answer:
         return not_found("The retrieved passages do not contain the answer.")
 
-    # Source attribution: only the passages the answer actually cites
     cited = sorted({int(n) for n in re.findall(r"\[(\d+)\]", answer) if 1 <= int(n) <= len(chunks)})
     sources = [source(n, chunks[n - 1]) for n in cited]
 
@@ -84,4 +73,5 @@ def generate(understanding, retrieval):
 
 def source(number, chunk):
     return {"number": number, "filename": chunk["filename"], "page": chunk["page"],
+            "section": chunk.get("section"),
             "chunk_id": chunk["chunk_id"], "score": chunk["score"]}
