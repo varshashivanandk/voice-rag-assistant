@@ -6,30 +6,37 @@ import ChatPanel from "./components/ChatPanel";
 export default function App() {
   const [documents, setDocuments] = useState([]);
   const [domains, setDomains] = useState([]);
+  const [connection, setConnection] = useState("loading"); // loading | online | offline
+  const [libraryOpen, setLibraryOpen] = useState(false);
 
   async function refresh() {
-    setDocuments(await getDocuments());
-    setDomains(await getDomains());
+    try {
+      const [docs, names] = await Promise.all([getDocuments(), getDomains()]);
+      setDocuments(docs);
+      setDomains(names);
+      setConnection("online");
+    } catch {
+      setConnection("offline");
+    }
   }
 
   useEffect(() => {
     refresh();
   }, []);
 
-  const totalChunks = documents.reduce((sum, d) => sum + d.num_chunks, 0);
-
   return (
-    <>
-      <header>
-        <h1>RAG Knowledge Assistant</h1>
-        <span className="status">
-          {documents.length} documents · {totalChunks} chunks
-        </span>
-      </header>
-      <main>
-        <UploadPanel documents={documents} onUploaded={refresh} />
-        <ChatPanel domains={domains} />
-      </main>
-    </>
+    <div className="app">
+      <UploadPanel
+        documents={documents}
+        domains={domains}
+        connection={connection}
+        onRetry={refresh}
+        onUploaded={refresh}
+        open={libraryOpen}
+        onClose={() => setLibraryOpen(false)}
+      />
+      {libraryOpen && <div className="scrim library-scrim" onClick={() => setLibraryOpen(false)} />}
+      <ChatPanel domains={domains} documents={documents} onOpenLibrary={() => setLibraryOpen(true)} />
+    </div>
   );
 }

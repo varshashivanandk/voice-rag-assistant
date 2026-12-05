@@ -1,116 +1,119 @@
 import { useEffect, useRef, useState } from "react";
+import { domainName, location, plural } from "../format";
+import Confidence from "./Confidence";
+import Icon from "./Icon";
 
-
-
-export default function TransparencyPanel({ result, highlight }) {
-  const [open, setOpen] = useState(false);
+export default function TransparencyPanel({ result, selection, open, onClose }) {
   const [openChunk, setOpenChunk] = useState(null);
   const refs = useRef({});
-  const retrieval = result.retrieval;
+  const retrieval = result?.retrieval;
   const chunks = retrieval ? retrieval.chunks : [];
   const documents = [...new Set(chunks.map((c) => c.filename))];
+  const highlight = selection?.citation ?? null;
 
   useEffect(() => {
     if (highlight == null) return;
-    setOpen(true);
     const chunk = chunks.find((c) => (c.citation ?? c.rank) === highlight);
-    if (chunk) {
-      setOpenChunk(chunk.chunk_id);
-      setTimeout(() => refs.current[chunk.chunk_id]?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
-    }
-  }, [highlight]);
-
-  if (!retrieval) {
-    return (
-      <aside className="transparency">
-        <h3>Evidence</h3>
-        <p className="hint">No search was run for this reply.</p>
-      </aside>
-    );
-  }
+    if (!chunk) return;
+    setOpenChunk(chunk.chunk_id);
+    const timer = setTimeout(
+      () => refs.current[chunk.chunk_id]?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+    return () => clearTimeout(timer);
+  }, [selection?.tick]);
 
   const cited = chunks.filter((c) => c.cited).length;
+  const showRejected = retrieval && (chunks.length === 0 || result.confidence.level === "Low")
+    && retrieval.rejected?.length > 0;
+
   return (
-    <aside className="transparency">
-      <button className="panel-toggle" onClick={() => setOpen(!open)}>
-        {open ? "▾" : "▸"} Evidence: {chunks.length} chunk(s) from {documents.length} document(s)
-        {cited ? ` · ${cited} cited` : ""} · confidence {result.confidence.level}
-      </button>
-      {open && (
-        <div className="panel-body">
-          <p className="meta">
-            {retrieval.filtered_out} chunk(s) filtered out (score &lt; {retrieval.min_score}) · best score{" "}
-            {retrieval.top_score}
-            {retrieval.domain_hint ? ` · searched first in: ${retrieval.domain_hint}` : ""}
-          </p>
-          {result.confidence.reason && <p className="meta">Confidence: {result.confidence.reason}</p>}
+    <aside className={`evidence ${open ? "open" : ""}`} aria-label="Evidence">
+      <div className="evidence-head">
+        <h2>Evidence</h2>
+        <button className="icon-button drawer-close" onClick={onClose} aria-label="Close evidence">
+          <Icon name="close" />
+        </button>
+      </div>
 
-          {documents.length > 0 && (
-            <p className="meta"><strong>Source documents:</strong> {documents.join(", ")}</p>
-          )}
+      <div className="evidence-scroll">
+        {!result && <p className="note">Passages found for an answer appear here, with their relevance scores.</p>}
+        {result && !retrieval && <p className="note">No search was run for this reply.</p>}
 
-          {chunks.map((chunk) => {
-            const number = chunk.citation ?? chunk.rank;
-            return (
-              <div key={chunk.chunk_id} ref={(el) => (refs.current[chunk.chunk_id] = el)}
-                   className={`source-chunk ${chunk.cited ? "cited" : ""} ${highlight === number ? "highlighted" : ""}`}>
-                <div className="chunk-head" onClick={() => setOpenChunk(openChunk === chunk.chunk_id ? null : chunk.chunk_id)}>
-                  <span className="citation">[{number}]</span>
-                  <span className="file">
-                    {chunk.filename}
-                    {chunk.section ? ` · ${chunk.section}` : ""}
-                    {chunk.page ? `, p.${chunk.page}` : ""}
-                  </span>
-                  {chunk.cited ? <span className="badge cited-badge">cited</span>
-                               : <span className="badge">not cited</span>}
-                </div>
-                <ScoreBar score={chunk.score} />
-                <p className="meta">chunk {chunk.chunk_id} · domain {chunk.domain}</p>
-                <p className={`chunk-text ${openChunk === chunk.chunk_id ? "open" : ""}`}
-                   onClick={() => setOpenChunk(openChunk === chunk.chunk_id ? null : chunk.chunk_id)}>
-                  {chunk.text}
-                </p>
-              </div>
-            );
-          })}
-
-          {chunks.length === 0 && (
-            <p className="warning">No chunk scored above {retrieval.min_score}, so no answer was generated.</p>
-          )}
-          {(chunks.length === 0 || result.confidence.level === "Low") && retrieval.rejected?.length > 0 && (
-            <>
-              <p className="meta"><strong>Closest matches that were rejected (below {retrieval.min_score}):</strong></p>
-              {retrieval.rejected.map((r) => (
-                <div key={r.chunk_id} className="source-chunk rejected">
-                  <div className="chunk-head">
-                    <span className="file">{r.filename}{r.section ? ` · ${r.section}` : ""}</span>
-                    <span className="badge">rejected</span>
-                  </div>
-                  <ScoreBar score={r.score} />
-                  <p className="chunk-text">{r.text}</p>
-                </div>
-              ))}
-            </>
-          )}
-
-          {result.trace && result.trace.length > 0 && (
-            <p className="meta trace">
-              Agents: {result.trace.map((step) => `${step.agent.replaceAll("_", " ")} (${step.ms} ms)`).join(" → ")}
+        {retrieval && (
+          <>
+            <p className="evidence-query">{result.query}</p>
+            <p className="summary">
+              {plural(chunks.length, "passage")} from {plural(documents.length, "document")}, {cited} cited
             </p>
-          )}
-        </div>
-      )}
+            <Confidence confidence={result.confidence} />
+            {result.confidence.reason && <p className="note">{result.confidence.reason}</p>}
+
+            {chunks.length === 0 && (
+              <p className="notice">No passage scored above {retrieval.min_score}, so no answer was generated.</p>
+            )}
+
+            {chunks.map((chunk) => {
+              const number = chunk.citation ?? chunk.rank;
+              const expanded = openChunk === chunk.chunk_id;
+              return (
+                <div key={chunk.chunk_id} ref={(el) => (refs.current[chunk.chunk_id] = el)}
+                     className={`passage ${chunk.cited ? "cited" : ""} ${highlight === number ? "highlighted" : ""}`}>
+                  <button className="passage-head" aria-expanded={expanded}
+                          onClick={() => setOpenChunk(expanded ? null : chunk.chunk_id)}>
+                    <b>{number}</b>
+                    <span>
+                      {chunk.filename}
+                      {location(chunk) && <small>{location(chunk)}</small>}
+                    </span>
+                    <em>{chunk.cited ? "Cited" : "Not cited"}</em>
+                  </button>
+                  <p className={`excerpt ${expanded ? "open" : ""}`}>{chunk.text}</p>
+                  <Score score={chunk.score} />
+                  {expanded && <p className="note">Chunk {chunk.chunk_id} in {domainName(chunk.domain)}</p>}
+                </div>
+              );
+            })}
+
+            {showRejected && (
+              <>
+                <h3>Closest rejected matches</h3>
+                {retrieval.rejected.map((r) => (
+                  <div key={r.chunk_id} className="passage rejected">
+                    <p className="passage-title">{r.filename}{r.section ? `, ${r.section}` : ""}</p>
+                    <p className="excerpt">{r.text}</p>
+                    <Score score={r.score} />
+                  </div>
+                ))}
+              </>
+            )}
+
+            <details className="diagnostics">
+              <summary>How this was retrieved</summary>
+              <dl>
+                <dt>Best score</dt><dd>{retrieval.top_score}</dd>
+                <dt>Minimum score</dt><dd>{retrieval.min_score}</dd>
+                <dt>Passages filtered out</dt><dd>{retrieval.filtered_out}</dd>
+                {retrieval.domain_hint && (<><dt>Searched first in</dt><dd>{retrieval.domain_hint}</dd></>)}
+              </dl>
+              {result.trace?.length > 0 && (
+                <ol className="trace">
+                  {result.trace.map((step, i) => (
+                    <li key={i}><span>{step.agent.replaceAll("_", " ")}</span><span>{step.ms} ms</span></li>
+                  ))}
+                </ol>
+              )}
+            </details>
+          </>
+        )}
+      </div>
     </aside>
   );
 }
 
-function ScoreBar({ score }) {
+function Score({ score }) {
   return (
-    <div className="score-row" title={`Relevance score ${score}`}>
-      <div className="score-bar">
-        <div style={{ width: `${Math.max(0, Math.round(score * 100))}%` }} />
-      </div>
-      <span>{score.toFixed(3)}</span>
+    <div className="score">
+      <span className="track"><i style={{ width: `${Math.max(0, Math.min(100, Math.round(score * 100)))}%` }} /></span>
+      <span>Relevance {score.toFixed(3)}</span>
     </div>
   );
 }

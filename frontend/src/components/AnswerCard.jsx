@@ -1,4 +1,8 @@
-export default function AnswerCard({ result, id, tts, speakOptions, title, onCitationClick }) {
+import { location } from "../format";
+import Confidence from "./Confidence";
+import Icon from "./Icon";
+
+export default function AnswerCard({ result, id, tts, speakOptions, title, selected, onEvidence }) {
   const { understanding, confidence } = result;
   const speaking = tts.speakingId === id;
 
@@ -6,60 +10,65 @@ export default function AnswerCard({ result, id, tts, speakOptions, title, onCit
     const match = piece.match(/^\[(\d+)\]$/);
     if (!match) return piece;
     return (
-      <button key={i} className="cite" onClick={() => onCitationClick(Number(match[1]))}
-              title="Show this source in the transparency panel">
-        {piece}
+      <button key={i} className="cite" onClick={() => onEvidence(Number(match[1]))}
+              aria-label={`Show source ${match[1]}`} title="Show this source">
+        {match[1]}
       </button>
     );
   });
 
   return (
-    <div className={`answer ${result.status}`}>
-      {title && <p className="part-title">{title}: {result.query}</p>}
+    <div className={`answer ${result.status} ${selected ? "selected" : ""}`}>
+      {title && <h3 className="part-title">{title}</h3>}
+      <p className={`answer-text ${speaking ? "speaking" : ""}`}><span>{pieces}</span></p>
 
-      <div className="badges">
-        {understanding && (
-          <span className="badge">
-            Type: {understanding.query_type} ({Math.round(understanding.confidence * 100)}%)
-          </span>
-        )}
-        <span className={`badge confidence ${confidence.level.toLowerCase()}`} title={confidence.reason}>
-          Confidence: {confidence.level}
-        </span>
-        {tts.supported && (
-          <span className="playback">
-            {!speaking && <button className="link" onClick={() => tts.speak(result.answer, id, speakOptions)}>🔊 Read aloud</button>}
-            {speaking && !tts.paused && <button className="link" onClick={tts.pause}>⏸ Pause</button>}
-            {speaking && tts.paused && <button className="link" onClick={tts.resume}>▶ Resume</button>}
-            {speaking && <button className="link" onClick={tts.stop}>■ Stop</button>}
-          </span>
-        )}
-      </div>
-      <div className="bar" title={confidence.reason}>
-        <div style={{ width: `${Math.round(confidence.score * 100)}%` }} />
-      </div>
-      <p className={`text ${speaking ? "speaking" : ""}`}>{pieces}</p>
       {confidence.level === "Low" && (
-        <p className="warning">Low confidence: the best matching source is only weakly related. Check the evidence.</p>
+        <p className="notice">Low confidence. The best matching source is only weakly related, so check the evidence.</p>
       )}
+      {result.errors?.length > 0 && <p className="alert">{result.errors.join(" ")}</p>}
 
       {result.sources.length > 0 && (
-        <div className="sources">
-          <strong>Sources</strong>
-          <ul>
-            {result.sources.map((s) => (
-              <li key={s.chunk_id}>
-                <button className="cite" onClick={() => onCitationClick(s.number)}>[{s.number}]</button>{" "}
-                {s.filename}
-                {s.section ? ` · ${s.section}` : ""}
-                {s.page ? `, page ${s.page}` : ""}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ol className="sources" aria-label="Sources">
+          {result.sources.map((s) => (
+            <li key={s.chunk_id}>
+              <button onClick={() => onEvidence(s.number)}>
+                <b>{s.number}</b>
+                <span>
+                  {s.filename}
+                  {location(s) && <small>{location(s)}</small>}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
       )}
 
-      {result.errors && result.errors.length > 0 && <p className="error">{result.errors.join(" ")}</p>}
+      <div className="answer-footer">
+        <Confidence confidence={confidence} />
+        {understanding && (
+          <span className="query-type" title={`Classification confidence ${Math.round(understanding.confidence * 100)}%`}>
+            {understanding.query_type.replace("_", " ")} question ({Math.round(understanding.confidence * 100)}%)
+          </span>
+        )}
+        <span className="answer-actions">
+          {tts.supported && !speaking && (
+            <button className="text-button" onClick={() => tts.speak(result.answer, id, speakOptions)}>
+              <Icon name="speaker" size={15} /> Read aloud
+            </button>
+          )}
+          {speaking && (
+            <>
+              <button className="text-button" onClick={tts.paused ? tts.resume : tts.pause}>
+                <Icon name={tts.paused ? "play" : "pause"} size={14} /> {tts.paused ? "Resume" : "Pause"}
+              </button>
+              <button className="text-button" onClick={tts.stop}><Icon name="stop" size={14} /> Stop</button>
+            </>
+          )}
+          <button className="text-button" onClick={() => onEvidence(null)}>
+            <Icon name="search" size={15} /> Evidence
+          </button>
+        </span>
+      </div>
     </div>
   );
 }
