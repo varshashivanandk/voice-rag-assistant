@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: voice-rag-assistant
+    runtime: docker
+    plan: standard
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: rag-data
+      mountPath: /var/data
+      sizeGB: 2
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: SEED_SAMPLE_DOCS
+        value: "true"
