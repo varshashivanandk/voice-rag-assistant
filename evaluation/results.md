@@ -1,6 +1,6 @@
 # Retrieval Evaluation Results
 
-Model: all-MiniLM-L6-v2 Â· 69 chunks Â· 40 questions Â· threshold 0.45
+Model: all-MiniLM-L6-v2 · 69 chunks · 40 questions · threshold 0.45
 
 ## Accuracy by question type
 

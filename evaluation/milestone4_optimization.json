@@ -1,0 +1,148 @@
+{
+  "baseline": {
+    "chunks_indexed": 103,
+    "hit_rate": 91.7,
+    "top1": 79.2,
+    "mrr": 0.854,
+    "unavailable_rejected": 75.0,
+    "kept_per_question": 2.31,
+    "search_ms": 287.1
+  },
+  "final": {
+    "chunks_indexed": 103,
+    "hit_rate": 91.7,
+    "top1": 85.4,
+    "mrr": 0.885,
+    "unavailable_rejected": 75.0,
+    "kept_per_question": 2.27,
+    "search_ms": 287.1
+  },
+  "chunk_grid": {
+    "400/60": {
+      "chunks_indexed": 124,
+      "hit_rate": 93.8,
+      "top1": 85.4,
+      "mrr": 0.896,
+      "unavailable_rejected": 75.0,
+      "kept_per_question": 2.5,
+      "search_ms": 280.4
+    },
+    "400/120": {
+      "chunks_indexed": 125,
+      "hit_rate": 95.8,
+      "top1": 85.4,
+      "mrr": 0.906,
+      "unavailable_rejected": 75.0,
+      "kept_per_question": 2.58,
+      "search_ms": 285.3
+    },
+    "400/200": {
+      "chunks_indexed": 128,
+      "hit_rate": 97.9,
+      "top1": 87.5,
+      "mrr": 0.924,
+      "unavailable_rejected": 75.0,
+      "kept_per_question": 2.6,
+      "search_ms": 285.2
+    },
+    "600/60": {
+      "chunks_indexed": 107,
+      "hit_rate": 91.7,
+      "top1": 85.4,
+      "mrr": 0.885,
+      "unavailable_rejected": 75.0,
+      "kept_per_question": 2.29,
+      "search_ms": 293.6
+    },
+    "600/120": {
+      "chunks_indexed": 107,
+      "hit_rate": 91.7,
+      "top1": 85.4,
+      "mrr": 0.885,
+      "unavailable_rejected": 75.0,
+      "kept_per_question": 2.21,
+      "search_ms": 287.5
+    },
+    "600/200": {
+      "chunks_indexed": 107,
+      "hit_rate": 91.7,
+      "top1": 85.4,
+      "mrr": 0.885,
+      "unavailable_rejected": 75.0,
+      "kept_per_question": 2.21,
+      "search_ms": 292.6
+    },
+    "800/60": {
+      "chunks_indexed": 103,
+      "hit_rate": 91.7,
+      "top1": 85.4,
+      "mrr": 0.885,
+      "unavailable_rejected": 75.0,
+      "kept_per_question": 2.27,
+      "search_ms": 306.9
+    },
+    "800/120": {
+      "chunks_indexed": 103,
+      "hit_rate": 91.7,
+      "top1": 85.4,
+      "mrr": 0.885,
+      "unavailable_rejected": 75.0,
+      "kept_per_question": 2.27,
+      "search_ms": 287.1
+    },
+    "800/200": {
+      "chunks_indexed": 103,
+      "hit_rate": 91.7,
+      "top1": 85.4,
+      "mrr": 0.885,
+      "unavailable_rejected": 75.0,
+      "kept_per_question": 2.27,
+      "search_ms": 292.8
+    },
+    "1200/60": {
+      "chunks_indexed": 103,
+      "hit_rate": 91.7,
+      "top1": 85.4,
+      "mrr": 0.885,
+      "unavailable_rejected": 75.0,
+      "kept_per_question": 2.27,
+      "search_ms": 307.2
+    },
+    "1200/120": {
+      "chunks_indexed": 103,
+      "hit_rate": 91.7,
+      "top1": 85.4,
+      "mrr": 0.885,
+      "unavailable_rejected": 75.0,
+      "kept_per_question": 2.27,
+      "search_ms": 321.1
+    },
+    "1200/200": {
+      "chunks_indexed": 103,
+      "hit_rate": 91.7,
+      "top1": 85.4,
+      "mrr": 0.885,
+      "unavailable_rejected": 75.0,
+      "kept_per_question": 2.27,
+      "search_ms": 338.8
+    }
+  },
+  "calibration": {
+    "below 0.45": 100.0,
+    "0.45 to 0.55": 100.0,
+    "0.55 to 0.65": 100.0,
+    "0.65 and above": 100.0
+  },
+  "prompts": {
+    "Milestone 3 prompt": {
+      "passed": 83.3,
+      "avg_words": 38.3,
+      "avg_latency_ms": 1184.2
+    },
+    "Final prompt": {
+      "passed": 88.9,
+      "avg_words": 40.2,
+      "avg_latency_ms": 1998.7
+    }
+  }
+}

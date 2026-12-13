@@ -1,0 +1,27 @@
+{
+  "llm": true,
+  "questions": 60,
+  "retrieval_accuracy": 91.7,
+  "top1_accuracy": 85.4,
+  "routing_accuracy": 100.0,
+  "unnecessary_clarifications": 0.0,
+  "false_refusals": 4,
+  "latency_ms": {
+    "avg": 2795.7,
+    "p50": 2164.6,
+    "p95": 6504.1,
+    "max": 7494.5
+  },
+  "transparency_consistency": 100.0,
+  "citing_expected_document": 90.9,
+  "grounded_answers": 94.4,
+  "clarification_detection": 100.0,
+  "clarification_resolution": 100.0,
+  "memory_consistency": 93.3,
+  "context_leaks": 0,
+  "voice_transcripts": 80.0,
+  "analytics_accurate": true,
+  "gap_recall": 100.0,
+  "false_gaps": 9,
+  "gap_recheck_ok": true
+}
