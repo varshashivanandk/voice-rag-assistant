@@ -153,3 +153,15 @@ def test_voice_summary_export_and_clear(store):
 
 def test_recording_never_raises(store):
     assert store.record_turn({"broken": True}) is None
+
+
+
+def test_recheck_ignores_unchanged_matches(store):
+    for i in range(2):
+        store.record_turn(unanswered("travel insurance cover", session=f"s{i}", top=0.5))
+    same = store.recheck_gaps(lambda q, top_k, domain: [{"score": 0.52, "filename": "warranty_and_returns.txt"}],
+                              min_score=0.45)
+    stronger = store.recheck_gaps(lambda q, top_k, domain: [{"score": 0.7, "filename": "warranty_and_returns.txt"}],
+                                  min_score=0.45)
+    assert not same[0]["covered_now"]
+    assert stronger[0]["covered_now"]

@@ -454,6 +454,9 @@ def gaps(filters=None, min_queries=None, similarity=None):
     return result
 
 
+RECHECK_MARGIN = 0.10
+
+
 def recheck_gaps(search, filters=None, min_score=None):
     """Search again for each gap to see if new documents cover it."""
     threshold = config.MIN_SCORE if min_score is None else min_score
@@ -462,8 +465,13 @@ def recheck_gaps(search, filters=None, min_score=None):
         hits = search(gap["label"], top_k=1, domain=None)
         top = hits[0] if hits else None
         score = top["score"] if top else 0.0
-        result.append({**gap, "covered_now": score >= threshold, "current_top_score": score,
-                       "current_source": top["filename"] if top else None})
+        source = top["filename"] if top else None
+        baseline = gap["avg_top_score"] or 0.0
+        # Covered only when the best match is above threshold and is new or clearly stronger
+        previous = (gap["closest_source"] or {}).get("filename")
+        improved = source != previous or score >= baseline + RECHECK_MARGIN
+        result.append({**gap, "covered_now": score >= threshold and improved, "current_top_score": score,
+                       "current_source": source})
     return result
 
 
