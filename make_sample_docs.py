@@ -359,6 +359,154 @@ SH_SPECS_CSV = [
 
 
 # =====================================================================================
+# DOMAIN 3 - RETAIL BANKING SUPPORT
+# =====================================================================================
+
+BK_ACCOUNT_TITLE = "Orbit Bank - Savings Account Guide 2026"
+BK_ACCOUNT = [
+    ("1. About Orbit Bank", [
+        "Orbit Bank is a retail bank serving customers across India through 120 branches, the Orbit "
+        "mobile app and net banking. This guide covers savings accounts, debit cards, UPI limits and "
+        "customer service.",
+    ]),
+    ("2. Account Types", [
+        "Orbit Basic Savings requires a minimum monthly average balance of Rs 5,000 and pays 3.5% "
+        "interest per year. Orbit Premium Savings requires a minimum monthly average balance of "
+        "Rs 25,000, pays 4.0% interest per year and includes a free airport lounge pass every quarter.",
+        "Interest is calculated on the daily balance and credited to the account every quarter.",
+    ]),
+    ("3. Opening an Account", [
+        "You need a PAN card, an Aadhaar number and a passport size photo. Applicants must be at least "
+        "18 years old; minors can have an account operated by a guardian.",
+        "1. Download the Orbit app and choose Open Savings Account.",
+        "2. Enter your mobile number, PAN and Aadhaar number and verify with the OTP.",
+        "3. Complete the video KYC call. It takes about 5 minutes and is available from 8 AM to 8 PM.",
+        "4. Fund the account with at least Rs 1,000 using UPI or net banking.",
+        "5. Your account number and virtual debit card are issued instantly. The physical debit card "
+        "arrives in 5 working days.",
+    ]),
+    ("4. Minimum Balance Charges", [
+        "If the quarterly average balance falls below the minimum, a charge of Rs 300 per quarter applies "
+        "to Basic Savings and Rs 750 per quarter to Premium Savings. The charge is waived for salary "
+        "accounts and for senior citizens.",
+    ]),
+    ("5. Debit Card and ATM Limits", [
+        "The Orbit debit card allows daily ATM withdrawals of up to Rs 40,000 on Basic Savings and "
+        "Rs 1,00,000 on Premium Savings. Customers get 5 free transactions a month at other banks' ATMs "
+        "in metro cities and 3 in non-metro locations. Each extra transaction costs Rs 21. Orbit ATMs "
+        "are always free.",
+    ]),
+    ("6. UPI and Transfers", [
+        "UPI payments are limited to Rs 1,00,000 per day per account. NEFT is available 24x7. RTGS is "
+        "for transfers of Rs 2,00,000 or more. A newly added payee can receive up to Rs 25,000 in the "
+        "first 24 hours.",
+    ]),
+    ("7. Dormant Accounts", [
+        "An account with no customer-initiated transaction for 24 months becomes dormant. To reactivate "
+        "it, complete video KYC again or visit any branch with your PAN and Aadhaar. Reactivation is "
+        "free and is completed within 2 working days.",
+    ]),
+    ("8. Complaints and Escalation", [
+        "Orbit Care is available 24x7 on 1800-266-0100 and through chat in the Orbit app. If a complaint "
+        "is not resolved within 5 working days, escalate it to the Nodal Officer at "
+        "nodal@orbitbank.example, who responds within 10 working days. If it is still unresolved after "
+        "30 days, you can approach the Banking Ombudsman.",
+    ]),
+]
+
+BK_CARD_TITLE = "Orbit Bank - Credit Card Terms and Conditions"
+BK_CARD = [
+    ("Card Variants", [
+        "The Orbit Everyday card has an annual fee of Rs 499, waived when yearly spends reach Rs 1,20,000. "
+        "It earns 1% cashback on all spends.",
+        "The Orbit Premier card has an annual fee of Rs 2,999, waived when yearly spends reach Rs 5,00,000. "
+        "It earns 3% cashback on dining and travel, 1% on other spends, and includes 8 airport lounge "
+        "visits per year.",
+    ]),
+    ("Credit Limit", [
+        "The credit limit is set from income and credit score at approval. To request a higher limit:",
+        "1. Open the Orbit app and select Cards.",
+        "2. Choose Request Limit Increase.",
+        "3. Upload your latest salary slip or Form 16.",
+        "4. The decision is shared within 3 working days.",
+        "A limit increase can be requested once every 6 months.",
+    ]),
+    ("Billing and Payment", [
+        "The statement is generated on the 5th of every month. The payment due date is 20 days after the "
+        "statement date. Paying the full amount avoids interest.",
+        "The minimum due is 5% of the outstanding amount or Rs 200, whichever is higher. Paying the minimum "
+        "due avoids the late payment fee, but interest still applies. Interest is charged at 3.5% per month "
+        "on unpaid balances.",
+    ]),
+    ("Late Payment Fee", [
+        "A late payment fee applies when the minimum due is not paid by the due date. The fee depends on the "
+        "outstanding amount, as shown in the table below.",
+    ]),
+    ("Lost or Stolen Card", [
+        "Block the card immediately in the Orbit app under Cards, then Block Card, or call Orbit Care on "
+        "1800-266-0100. Blocking is instant. A replacement credit card is issued within 7 working days at no "
+        "charge. You are not liable for fraudulent transactions reported within 3 days of the transaction.",
+    ]),
+    ("Disputed Transactions", [
+        "Raise a dispute within 60 days of the statement date in the Orbit app under Cards, then Dispute a "
+        "Transaction. The bank gives a provisional credit within 10 working days and resolves the dispute "
+        "within 90 days.",
+    ]),
+]
+BK_CARD_TABLE = [
+    ["Outstanding amount", "Late payment fee"],
+    ["Up to Rs 500", "Nil"],
+    ["Rs 501 to Rs 5,000", "Rs 400"],
+    ["Rs 5,001 to Rs 20,000", "Rs 750"],
+    ["Above Rs 20,000", "Rs 1,200"],
+]
+
+BK_LOANS_TXT = """ORBIT BANK - LOANS FAQ
+
+PERSONAL LOAN
+Orbit personal loans range from Rs 50,000 to Rs 25,00,000 with tenures of 12 to 60 months. Interest rates are 10.5% to 16% per year depending on credit score. A processing fee of 1.5% of the loan amount plus GST is charged.
+
+PERSONAL LOAN ELIGIBILITY
+Applicants must be 21 to 58 years old, earn a net monthly income of at least Rs 25,000 and have at least 1 year of work experience. A credit score of 700 or above is preferred.
+
+HOME LOAN
+Orbit home loans finance up to 90% of the property value for loans up to Rs 30,00,000, up to 80% for loans above Rs 30,00,000 and up to Rs 75,00,000, and up to 75% above that. The tenure is up to 30 years. Interest starts at 8.6% per year on a floating rate. The processing fee is 0.5% of the loan amount, capped at Rs 15,000.
+
+HOW TO APPLY FOR A LOAN
+1. Log in to the Orbit app and open Loans.
+2. Choose Personal Loan or Home Loan and check your offer with the EMI calculator.
+3. Upload your PAN, Aadhaar, last 3 months salary slips and 6 months bank statements.
+4. Accept the offer and e-sign the agreement.
+5. The amount is disbursed within 48 hours for personal loans, and after property verification for home loans.
+Home loan applications also need the sale agreement and the property title documents.
+
+EMI AND PAYMENT
+The EMI is debited on the 5th of every month through auto-debit. A bounced EMI attracts a penalty of Rs 500 plus 2% per month on the overdue amount.
+
+PREPAYMENT AND FORECLOSURE
+Personal loans can be foreclosed after 6 EMIs have been paid, with a foreclosure charge of 3% of the outstanding principal. Part prepayment is allowed once a year. Home loans on a floating rate have no prepayment or foreclosure charge.
+
+LOAN STATEMENTS
+Download the loan statement and the interest certificate from the Orbit app under Loans, then Statements. A printed copy is sent within 5 working days on request.
+"""
+
+BK_CHARGES_CSV = [
+    ["Service", "Fee (Rs)", "Applies To", "Notes"],
+    ["Debit card replacement", "200", "Basic Savings", "Free for Premium Savings; the card arrives in 5 working days"],
+    ["Cheque book (25 leaves)", "150", "Basic Savings", "The first 25 leaves each quarter are free for Premium Savings"],
+    ["Cash deposit beyond 3 free per month", "50", "All savings accounts", "Charged per transaction"],
+    ["Cheque return for insufficient funds", "300", "All savings accounts", "Charged per returned cheque"],
+    ["Stop payment instruction", "100", "All savings accounts", "Charged per cheque"],
+    ["Duplicate account statement", "75", "All savings accounts", "Free through the Orbit app"],
+    ["SMS alerts", "15", "All savings accounts", "Charged per quarter"],
+    ["Demand draft", "50", "All savings accounts", "Per draft up to Rs 50,000"],
+    ["IMPS transfer up to Rs 25,000", "5", "All savings accounts", "Free on the Orbit app"],
+    ["Account closure within 12 months", "500", "All savings accounts", "No charge after 12 months"],
+    ["Signature attestation letter", "100", "All savings accounts", "Issued within 2 working days"],
+]
+
+
+# =====================================================================================
 # Writing the files
 # =====================================================================================
 def make_pdf(path: Path, title: str, sections) -> None:
@@ -413,9 +561,9 @@ def make_csv(path: Path, rows) -> None:
 
 
 def main() -> None:
-    hr, sh = ROOT / "hr_policy", ROOT / "smart_home_support"
-    hr.mkdir(parents=True, exist_ok=True)
-    sh.mkdir(parents=True, exist_ok=True)
+    hr, sh, bk = ROOT / "hr_policy", ROOT / "smart_home_support", ROOT / "banking_support"
+    for folder in (hr, sh, bk):
+        folder.mkdir(parents=True, exist_ok=True)
 
     make_pdf(hr / "employee_handbook.pdf", HR_HANDBOOK_TITLE, HR_HANDBOOK)
     make_docx(hr / "leave_policy.docx", HR_LEAVE_TITLE, HR_LEAVE, HR_LEAVE_TABLE, "Other Leave")
@@ -427,6 +575,11 @@ def main() -> None:
               SH_ERROR_TABLE, "Thermostat Error Codes")
     (sh / "warranty_and_returns.txt").write_text(SH_WARRANTY_TXT, encoding="utf-8")
     make_csv(sh / "product_specifications.csv", SH_SPECS_CSV)
+
+    make_pdf(bk / "savings_account_guide.pdf", BK_ACCOUNT_TITLE, BK_ACCOUNT)
+    make_docx(bk / "credit_card_terms.docx", BK_CARD_TITLE, BK_CARD, BK_CARD_TABLE, "Late Payment Fee")
+    (bk / "loans_faq.txt").write_text(BK_LOANS_TXT, encoding="utf-8")
+    make_csv(bk / "service_charges.csv", BK_CHARGES_CSV)
 
     for p in sorted(ROOT.rglob("*.*")):
         print(f"{p.relative_to(ROOT)}  ({p.stat().st_size:,} bytes)")
