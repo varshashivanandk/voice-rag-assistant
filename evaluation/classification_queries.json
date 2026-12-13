@@ -203,5 +203,55 @@
     "domain": "smart_home_support",
     "expected_type": "ambiguous",
     "query": "How about this?"
+  },
+  {
+    "domain": "banking_support",
+    "expected_type": "factual",
+    "query": "What is the minimum balance for Premium Savings?"
+  },
+  {
+    "domain": "banking_support",
+    "expected_type": "factual",
+    "query": "When does a savings account become dormant?"
+  },
+  {
+    "domain": "banking_support",
+    "expected_type": "procedural",
+    "query": "How do I block a lost credit card?"
+  },
+  {
+    "domain": "banking_support",
+    "expected_type": "procedural",
+    "query": "Walk me through opening a savings account"
+  },
+  {
+    "domain": "banking_support",
+    "expected_type": "procedural",
+    "query": "Guide me through requesting a credit limit increase"
+  },
+  {
+    "domain": "banking_support",
+    "expected_type": "comparative",
+    "query": "What is the difference between Basic Savings and Premium Savings?"
+  },
+  {
+    "domain": "banking_support",
+    "expected_type": "comparative",
+    "query": "Pros and cons of a home loan versus a personal loan"
+  },
+  {
+    "domain": "banking_support",
+    "expected_type": "comparative",
+    "query": "How does foreclosure of a personal loan differ from a home loan?"
+  },
+  {
+    "domain": "banking_support",
+    "expected_type": "ambiguous",
+    "query": "fees"
+  },
+  {
+    "domain": "smart_home_support",
+    "expected_type": "procedural",
+    "query": "Troubleshoot error E3 on the thermostat"
   }
 ]

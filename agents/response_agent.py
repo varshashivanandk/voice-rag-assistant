@@ -1,25 +1,37 @@
 import re
 
 from agents import llm, prompts
+from config import HIGH_CONFIDENCE, MEDIUM_CONFIDENCE, MIN_GROUNDED_RATIO
 
 AGENT = "response_generation"
 NOT_FOUND_MESSAGE = ("Sorry, I couldn't find enough information in the knowledge base to answer this. "
                      "Try rephrasing the question or upload a document that covers it.")
 
 
-def confidence_indicator(chunks, cited_numbers):
+def grounded_ratio(answer):
+    """Share of the answer's sentences that carry a citation."""
+    units = [u for u in re.split(r"(?<=[.!?])\s+|\n", answer) if len(u.split()) >= 4]
+    if not units:
+        return 1.0
+    return sum(1 for u in units if re.search(r"\[\d+\]", u)) / len(units)
+
+
+def confidence_indicator(chunks, cited_numbers, grounded=1.0):
     if not chunks:
         return {"level": "None", "score": 0.0, "reason": "No relevant information found."}
-    top = chunks[0]["score"]
+    top = max(c["score"] for c in chunks)
     supporting = len(cited_numbers) or 1
     score = round(min(1.0, top + 0.03 * (supporting - 1)), 3)
-    if top >= 0.65:
+    if top >= HIGH_CONFIDENCE:
         level = "High"
-    elif top >= 0.55:
+    elif top >= MEDIUM_CONFIDENCE:
         level = "Medium"
     else:
         level = "Low"
     reason = f"Best match score {top:.2f}; answer supported by {supporting} source(s)."
+    if grounded < MIN_GROUNDED_RATIO:
+        level = {"High": "Medium", "Medium": "Low"}.get(level, level)
+        reason += f" Only {round(grounded * 100)}% of the answer is cited."
     return {"level": level, "score": score, "reason": reason}
 
 
@@ -68,7 +80,8 @@ def generate(understanding, retrieval, conversation=""):
     sources = [source(n, chunks[n - 1]) for n in cited]
 
     return {"agent": AGENT, "status": "answered", "error": None, "answer": answer,
-            "sources": sources, "confidence": confidence_indicator(chunks, cited)}
+            "sources": sources,
+            "confidence": confidence_indicator(chunks, cited, grounded_ratio(answer))}
 
 
 def source(number, chunk):

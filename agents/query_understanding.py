@@ -19,11 +19,13 @@ COMPARATIVE_RULES = [
     r"\bdifferences?\b", r"\bcompare\b", r"\bcompared (to|with)\b", r"\bcomparison\b",
     r"\bvs\.?\b", r"\bversus\b", r"\bbetter\b", r"\bworse\b",
     r"\b(more|less|fewer|bigger|smaller|larger|cheaper|longer|shorter)\b.*\bthan\b",
-    r"^which\b.*\bor\b",                      
+    r"^which\b.*\bor\b",
+    r"\bpros and cons\b", r"\bdiffers?\b", r"\bsimilarit(y|ies)\b", r"\bhow does .+ differ\b",
 ]
 PROCEDURAL_RULES = [
     r"^how (do|can|should|would) (i|we|you|one)\b", r"^how to\b",
     r"\bsteps?\b", r"\bprocedure\b", r"\bprocess\b", r"\bwhat should i do\b",
+    r"\bwalk me through\b", r"\bguide me\b", r"\btroubleshoot(ing)?\b", r"\bwhat do i do\b",
     r"\b(set ?up|install|configure|reset|apply for|request|claim|raise|connect|submit|replace)\b",
 ]
 FACTUAL_RULES = [
