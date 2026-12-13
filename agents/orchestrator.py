@@ -1,6 +1,7 @@
 import time
 import uuid
 
+import analytics
 from agents import clarification_agent, memory_agent, query_understanding, response_agent, retrieval_agent
 from config import MIN_SCORE, TOP_K
 
@@ -9,7 +10,27 @@ def empty_final(query):
     return {"query": query, "status": "error", "answer": "", "query_type": "",
             "sources": [], "confidence": {"level": "None", "score": 0.0, "reason": ""},
             "understanding": None, "retrieval": None, "response": None,
-            "memory": None, "clarification": None, "parts": [], "trace": [], "errors": []}
+            "memory": None, "clarification": None, "parts": [], "trace": [], "errors": [],
+            "suggestions": [], "latency_ms": 0.0, "analytics": None}
+
+
+SUGGESTION_MIN_SCORE = 0.30   # rejected matches below this are unrelated, so they are not suggested
+
+
+def suggestions_for(final):
+    """Closest topics for unanswered questions."""
+    seen, result = set(), []
+    for item in final["parts"] or [final]:
+        if item["status"] != "not_found":
+            continue
+        for match in (item.get("retrieval") or {}).get("rejected", []):
+            label = match.get("section") or match["filename"]
+            if match["score"] < SUGGESTION_MIN_SCORE or (match["filename"], label) in seen:
+                continue
+            seen.add((match["filename"], label))
+            result.append({"label": label, "filename": match["filename"], "domain": match["domain"],
+                           "score": match["score"]})
+    return result[:3]
 
 
 class Trace:
@@ -124,7 +145,8 @@ def answer_parts(questions, domain, top_k, min_score, trace, final):
 
 
 def handle_query(query, domain=None, top_k=TOP_K, min_score=MIN_SCORE,
-                 session_id=None, clarification_reply=False):
+                 session_id=None, clarification_reply=False, input_mode="text"):
+    started = time.perf_counter()
     session_id = session_id or uuid.uuid4().hex[:12]
     trace = Trace()
     final = empty_final(query)
@@ -198,4 +220,9 @@ def handle_query(query, domain=None, top_k=TOP_K, min_score=MIN_SCORE,
                            documents=documents, domain=turn_domain, topics=topics,
                            clarification_reply=query if pending else None)
     final["memory"]["stored"] = {"documents": documents, "domain": turn_domain, "topics": topics}
+
+    final["suggestions"] = suggestions_for(final)
+    final["latency_ms"] = round((time.perf_counter() - started) * 1000, 1)
+    final["analytics"] = analytics.record_turn(final, input_mode=input_mode, selected_domain=domain,
+                                               latency_ms=final["latency_ms"])
     return final
