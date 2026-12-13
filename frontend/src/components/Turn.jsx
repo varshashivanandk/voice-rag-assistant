@@ -48,6 +48,11 @@ export default function Turn({ turn, canReply, onReply, tts, speakOptions, shown
           />
         ))
       )}
+      {result.suggestions?.length > 0 && (
+        <p className="notice suggestions">
+          Closest topics in the knowledge base: {result.suggestions.map((x) => `${x.label} (${x.filename})`).join("; ")}.
+        </p>
+      )}
     </article>
   );
 }

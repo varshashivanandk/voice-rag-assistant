@@ -1,16 +1,19 @@
 import { useRef, useState } from "react";
-import { uploadFiles } from "../api";
+import { ApiError, deleteDocument, uploadFiles } from "../api";
 import { domainName, plural } from "../format";
 import Icon from "./Icon";
+import TokenPrompt from "./TokenPrompt";
 
 const ACCEPT = [".pdf", ".docx", ".txt", ".csv"];
 
-export default function UploadPanel({ documents, domains, connection, onRetry, onUploaded, open, onClose }) {
+export default function UploadPanel({ documents, domains, connection, onRetry, onUploaded, open, onClose, view, onView }) {
   const [domain, setDomain] = useState("general");
   const [files, setFiles] = useState([]);
   const [messages, setMessages] = useState([]);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [removing, setRemoving] = useState(null);
   const inputRef = useRef(null);
 
   function choose(list) {
@@ -27,11 +30,22 @@ export default function UploadPanel({ documents, domains, connection, onRetry, o
       setFiles([]);
       if (inputRef.current) inputRef.current.value = "";
       await onUploaded();
-    } catch {
-      setMessages([{ ok: false, filename: "Upload failed",
-                     error: "Check that the backend is running and the files total under 25 MB." }]);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) setLocked(true);
+      else setMessages([{ ok: false, filename: "Upload failed", error: "Check that the backend is running and the files total under 25 MB." }]);
     }
     setBusy(false);
+  }
+
+  async function remove(doc) {
+    try {
+      await deleteDocument(doc.id);
+      setRemoving(null);
+      await onUploaded();
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) setLocked(true);
+      setRemoving(null);
+    }
   }
 
   const groups = documents.reduce((all, d) => {
@@ -50,9 +64,15 @@ export default function UploadPanel({ documents, domains, connection, onRetry, o
         </button>
       </div>
 
+      <nav className="views" aria-label="Views">
+        <button className={view === "chat" ? "active" : ""} onClick={() => onView("chat")}>Assistant</button>
+        <button className={view === "analytics" ? "active" : ""} onClick={() => onView("analytics")}>Analytics</button>
+      </nav>
+
       <div className="library-scroll">
         <section>
           <h2>Add documents</h2>
+          {locked && <TokenPrompt onSubmit={() => setLocked(false)} message="Adding or removing documents needs the admin token." />}
           <label className="field">
             Knowledge base
             <input list="domain-list" value={domain} onChange={(e) => setDomain(e.target.value)} />
@@ -106,6 +126,13 @@ export default function UploadPanel({ documents, domains, connection, onRetry, o
                     <Icon name="file" size={16} />
                     <span className="doc-name" title={d.filename}>{d.filename}</span>
                     <small title={plural(d.num_chunks, "chunk")}>{d.num_chunks}</small>
+                    {removing === d.id ? (
+                      <button className="text-button confirm" onClick={() => remove(d)}>Remove?</button>
+                    ) : (
+                      <button className="icon-button doc-remove" aria-label={`Remove ${d.filename}`} onClick={() => setRemoving(d.id)}>
+                        <Icon name="close" size={14} />
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
