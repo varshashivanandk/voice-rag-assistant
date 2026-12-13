@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { askQuestion, clearSession } from "../api";
-import { LANGUAGES, useSpeechRecognition, useSpeechSynthesis } from "../hooks/useSpeech";
+import { askQuestion, clearSession, reportVoiceEvent } from "../api";
+import { LANGUAGES, useSpeechRecognition, useSpeechSynthesis, voiceSupport } from "../hooks/useSpeech";
 import { domainName } from "../format";
 import Icon from "./Icon";
 import Turn, { answersOf } from "./Turn";
@@ -9,6 +9,7 @@ import TransparencyPanel from "./TransparencyPanel";
 const EXAMPLES = {
   hr_policy: ["How many days of casual leave do I get?", "How do I apply for leave?"],
   smart_home_support: ["How do I reset the thermostat?", "What does the warranty cover?"],
+  banking_support: ["What is the UPI daily limit?", "How do I block a lost credit card?"],
 };
 
 function newSessionId() {
@@ -40,8 +41,8 @@ export default function ChatPanel({ domains, documents, onOpenLibrary }) {
   const mic = useSpeechRecognition((text, confidence) => {
     setQuestion(text);
     setHeard({ text, confidence });
-    if (autoSend && confidence >= 0.6) send(text);
-  }, lang);
+    if (autoSend && confidence >= 0.6) send(text, undefined, "voice");
+  }, lang, (e) => reportVoiceEvent(e.event, { error_code: e.code, lang, confidence: e.confidence }));
   const speakOptions = { lang, voiceName, rate };
   const matchingVoices = tts.voices.filter((v) => v.lang.replace("_", "-").startsWith(lang.slice(0, 2)));
 
@@ -67,21 +68,23 @@ export default function ChatPanel({ domains, documents, onOpenLibrary }) {
     setEvidenceOpen(true);
   }
 
-  async function send(text, clarificationReply = awaitingClarification) {
+  async function send(text, clarificationReply = awaitingClarification, mode = heard ? "voice" : "text") {
     if (!text.trim() || busy) return;
     setPending(text);
     setHeard(null);
     setFailure("");
     setQuestion("");
     try {
-      const result = await askQuestion(text, domain, sessionId, clarificationReply);
+      const result = await askQuestion(text, domain, sessionId, clarificationReply, mode);
       const id = Date.now();
       setTurns((previous) => [...previous, { id, result }]);
       setSelection(null);
       if (autoRead) tts.speak(result.answer, id, speakOptions);
-    } catch {
+    } catch (error) {
       setQuestion(text);
-      setFailure("Could not reach the backend. Check that python app.py is running, then ask again.");
+      setFailure(error.status === 429
+        ? "Too many questions in a short time. Wait a moment, then ask again."
+        : "Could not reach the server. Check your connection, then ask again.");
     }
     setPending(null);
   }
@@ -241,7 +244,7 @@ export default function ChatPanel({ domains, documents, onOpenLibrary }) {
                   <button className="text-button" onClick={tts.stop}><Icon name="stop" size={14} /> Stop</button>
                 </span>
               )}
-              {!mic.supported && !mic.error && <span>Voice input needs Chrome or Edge</span>}
+              {!mic.supported && !mic.error && <span>Voice input needs Chrome or Edge over https</span>}
               <button className="text-button settings-toggle" aria-expanded={showSettings}
                       onClick={() => setShowSettings(!showSettings)}>
                 <Icon name="sliders" size={14} /> Voice settings
@@ -268,6 +271,10 @@ export default function ChatPanel({ domains, documents, onOpenLibrary }) {
                   <input type="range" min="0.5" max="1.5" step="0.1" value={rate}
                          onChange={(e) => setRate(Number(e.target.value))} />
                 </label>
+                <p className="support">
+                  Voice input: {voiceSupport.recognition && voiceSupport.secure ? "available" : "not available in this browser"}.
+                  {" "}Read aloud: {voiceSupport.synthesis ? "available" : "not available"}.
+                </p>
                 <label className="switch">
                   <input type="checkbox" checked={autoSend} onChange={(e) => setAutoSend(e.target.checked)} />
                   Send spoken questions without reviewing them
