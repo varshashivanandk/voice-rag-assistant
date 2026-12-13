@@ -13,7 +13,7 @@ from app import app
 from ingestion import extract_text, split_into_chunks
 
 SAMPLE_FILES = [os.path.join("sample_docs", d, f)
-                for d in sorted(os.listdir("sample_docs"))
+                for d in ("hr_policy", "smart_home_support")
                 for f in sorted(os.listdir(os.path.join("sample_docs", d)))]
 
 

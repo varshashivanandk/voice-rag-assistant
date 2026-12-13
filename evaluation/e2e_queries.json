@@ -1,0 +1,615 @@
+{
+  "banking_queries": [
+    {
+      "id": "BK-F1",
+      "domain": "banking_support",
+      "type": "factual",
+      "question": "What is the minimum balance for Premium Savings?",
+      "expected": [
+        {
+          "file": "savings_account_guide.pdf",
+          "text": "Rs 25,000"
+        }
+      ]
+    },
+    {
+      "id": "BK-F2",
+      "domain": "banking_support",
+      "type": "factual",
+      "question": "What is the annual fee of the Orbit Premier card?",
+      "expected": [
+        {
+          "file": "credit_card_terms.docx",
+          "text": "Rs 2,999"
+        }
+      ]
+    },
+    {
+      "id": "BK-F3",
+      "domain": "banking_support",
+      "type": "factual",
+      "question": "What is the UPI daily limit?",
+      "expected": [
+        {
+          "file": "savings_account_guide.pdf",
+          "text": "Rs 1,00,000 per day"
+        }
+      ]
+    },
+    {
+      "id": "BK-F4",
+      "domain": "banking_support",
+      "type": "factual",
+      "question": "What is the interest rate on a home loan?",
+      "expected": [
+        {
+          "file": "loans_faq.txt",
+          "text": "8.6%"
+        }
+      ]
+    },
+    {
+      "id": "BK-F5",
+      "domain": "banking_support",
+      "type": "factual",
+      "question": "What is the processing fee for a personal loan?",
+      "expected": [
+        {
+          "file": "loans_faq.txt",
+          "text": "1.5% of the loan amount"
+        }
+      ]
+    },
+    {
+      "id": "BK-F6",
+      "domain": "banking_support",
+      "type": "factual",
+      "question": "How much is the cheque return charge?",
+      "expected": [
+        {
+          "file": "service_charges.csv",
+          "text": "Cheque return for insufficient funds"
+        }
+      ]
+    },
+    {
+      "id": "BK-F7",
+      "domain": "banking_support",
+      "type": "factual",
+      "question": "When does a savings account become dormant?",
+      "expected": [
+        {
+          "file": "savings_account_guide.pdf",
+          "text": "24 months"
+        }
+      ]
+    },
+    {
+      "id": "BK-F8",
+      "domain": "banking_support",
+      "type": "factual",
+      "question": "When is the credit card statement generated?",
+      "expected": [
+        {
+          "file": "credit_card_terms.docx",
+          "text": "5th of every month"
+        }
+      ]
+    },
+    {
+      "id": "BK-P1",
+      "domain": "banking_support",
+      "type": "procedural",
+      "question": "How do I open a savings account?",
+      "expected": [
+        {
+          "file": "savings_account_guide.pdf",
+          "text": "video KYC"
+        }
+      ]
+    },
+    {
+      "id": "BK-P2",
+      "domain": "banking_support",
+      "type": "procedural",
+      "question": "How do I block a lost credit card?",
+      "expected": [
+        {
+          "file": "credit_card_terms.docx",
+          "text": "Block Card"
+        }
+      ]
+    },
+    {
+      "id": "BK-P3",
+      "domain": "banking_support",
+      "type": "procedural",
+      "question": "How do I apply for a personal loan?",
+      "expected": [
+        {
+          "file": "loans_faq.txt",
+          "text": "Log in to the Orbit app"
+        }
+      ]
+    },
+    {
+      "id": "BK-P4",
+      "domain": "banking_support",
+      "type": "procedural",
+      "question": "How can I raise a dispute for a card transaction?",
+      "expected": [
+        {
+          "file": "credit_card_terms.docx",
+          "text": "Dispute a Transaction"
+        }
+      ]
+    },
+    {
+      "id": "BK-C1",
+      "domain": "banking_support",
+      "type": "comparative",
+      "question": "What is the difference between Basic Savings and Premium Savings?",
+      "expected": [
+        {
+          "file": "savings_account_guide.pdf",
+          "text": "Rs 5,000"
+        },
+        {
+          "file": "savings_account_guide.pdf",
+          "text": "Rs 25,000"
+        }
+      ]
+    },
+    {
+      "id": "BK-C2",
+      "domain": "banking_support",
+      "type": "comparative",
+      "question": "Compare the Orbit Everyday card and the Orbit Premier card",
+      "expected": [
+        {
+          "file": "credit_card_terms.docx",
+          "text": "Rs 499"
+        },
+        {
+          "file": "credit_card_terms.docx",
+          "text": "Rs 2,999"
+        }
+      ]
+    },
+    {
+      "id": "BK-C3",
+      "domain": "banking_support",
+      "type": "comparative",
+      "question": "Which has a lower interest rate, a home loan or a personal loan?",
+      "expected": [
+        {
+          "file": "loans_faq.txt",
+          "text": "8.6%"
+        },
+        {
+          "file": "loans_faq.txt",
+          "text": "10.5%"
+        }
+      ]
+    },
+    {
+      "id": "BK-C4",
+      "domain": "banking_support",
+      "type": "comparative",
+      "question": "How does foreclosure of a personal loan differ from a home loan?",
+      "expected": [
+        {
+          "file": "loans_faq.txt",
+          "text": "3% of the outstanding principal"
+        }
+      ]
+    },
+    {
+      "id": "BK-U1",
+      "domain": "banking_support",
+      "type": "unavailable",
+      "question": "What is the fixed deposit interest rate?",
+      "expected": []
+    },
+    {
+      "id": "BK-U2",
+      "domain": "banking_support",
+      "type": "unavailable",
+      "question": "Does Orbit Bank offer locker facilities?",
+      "expected": []
+    },
+    {
+      "id": "BK-U3",
+      "domain": "banking_support",
+      "type": "unavailable",
+      "question": "Can I open an NRI account?",
+      "expected": []
+    },
+    {
+      "id": "BK-U4",
+      "domain": "banking_support",
+      "type": "unavailable",
+      "question": "Does Orbit Bank provide travel insurance?",
+      "expected": []
+    }
+  ],
+  "answer_checks": [
+    {
+      "question": "How many days of casual leave do employees get per year?",
+      "status": "answered",
+      "must_contain": [
+        "8"
+      ],
+      "file": "leave_policy.docx"
+    },
+    {
+      "question": "How do I apply for earned leave?",
+      "status": "answered",
+      "must_contain": [
+        "PeopleHub"
+      ],
+      "file": "leave_policy.docx"
+    },
+    {
+      "question": "What should I do if my laptop is stolen?",
+      "status": "answered",
+      "must_contain": [
+        "4 hours"
+      ],
+      "file": "remote_work_it_faq.txt"
+    },
+    {
+      "question": "What is the difference between casual leave and sick leave?",
+      "status": "answered",
+      "must_contain": [
+        "8",
+        "10"
+      ],
+      "file": "leave_policy.docx"
+    },
+    {
+      "question": "How do I factory reset the thermostat?",
+      "status": "answered",
+      "must_contain": [
+        "15 seconds"
+      ],
+      "file": "thermostat_t2_user_manual.pdf"
+    },
+    {
+      "question": "What does error code E3 mean?",
+      "status": "answered",
+      "must_contain": [
+        "authentication"
+      ],
+      "file": "troubleshooting_guide.docx"
+    },
+    {
+      "question": "How do I claim warranty for a faulty device?",
+      "status": "answered",
+      "must_contain": [
+        "serial"
+      ],
+      "file": "warranty_and_returns.txt"
+    },
+    {
+      "question": "Which purifier covers a bigger room, AirPure P3 or AirPure P5?",
+      "status": "answered",
+      "must_contain": [
+        "P5"
+      ],
+      "file": "product_specifications.csv"
+    },
+    {
+      "question": "What is the minimum balance for Premium Savings?",
+      "status": "answered",
+      "must_contain": [
+        "25000"
+      ],
+      "file": "savings_account_guide.pdf"
+    },
+    {
+      "question": "What is the annual fee of the Orbit Premier card?",
+      "status": "answered",
+      "must_contain": [
+        "2999"
+      ],
+      "file": "credit_card_terms.docx"
+    },
+    {
+      "question": "How do I block a lost credit card?",
+      "status": "answered",
+      "must_contain": [
+        "block"
+      ],
+      "file": "credit_card_terms.docx"
+    },
+    {
+      "question": "What is the interest rate on a home loan?",
+      "status": "answered",
+      "must_contain": [
+        "8.6"
+      ],
+      "file": "loans_faq.txt"
+    },
+    {
+      "question": "How long does it take to get a replacement for a lost credit card?",
+      "status": "answered",
+      "must_contain": [
+        "7 working days"
+      ],
+      "file": "credit_card_terms.docx"
+    },
+    {
+      "question": "What is the difference between Basic Savings and Premium Savings?",
+      "status": "answered",
+      "must_contain": [
+        "5000",
+        "25000"
+      ],
+      "file": "savings_account_guide.pdf"
+    },
+    {
+      "question": "What is the dress code on Fridays?",
+      "status": "not_found",
+      "must_contain": [],
+      "file": null
+    },
+    {
+      "question": "Does AeroHome sell solar panels?",
+      "status": "not_found",
+      "must_contain": [],
+      "file": null
+    },
+    {
+      "question": "What is the fixed deposit interest rate?",
+      "status": "not_found",
+      "must_contain": [],
+      "file": null
+    },
+    {
+      "question": "Does Orbit Bank offer locker facilities?",
+      "status": "not_found",
+      "must_contain": [],
+      "file": null
+    }
+  ],
+  "clarification": [
+    {
+      "query": "leave",
+      "expected_kind": "ambiguous",
+      "reply": "Sick leave",
+      "expected_file": "leave_policy.docx"
+    },
+    {
+      "query": "fees",
+      "expected_kind": "ambiguous",
+      "reply": "debit card replacement fee",
+      "expected_file": "service_charges.csv"
+    },
+    {
+      "query": "warranty",
+      "expected_kind": "ambiguous",
+      "reply": "T2 Pro warranty period",
+      "expected_file": "warranty_and_returns.txt"
+    },
+    {
+      "query": "How do I apply?",
+      "expected_kind": "incomplete",
+      "reply": "personal loan",
+      "expected_file": "loans_faq.txt"
+    },
+    {
+      "query": "What is the price?",
+      "expected_kind": "incomplete",
+      "reply": "AirPure P5",
+      "expected_file": "product_specifications.csv"
+    },
+    {
+      "query": "How do I reset it?",
+      "expected_kind": "missing_context",
+      "reply": "the thermostat",
+      "expected_file": "thermostat_t2_user_manual.pdf"
+    },
+    {
+      "query": "How do I block it?",
+      "expected_kind": "missing_context",
+      "reply": "my lost credit card",
+      "expected_file": "credit_card_terms.docx"
+    },
+    {
+      "query": "How many days of sick leave do I get and how do I apply for leave?",
+      "expected_kind": "multi_part_together",
+      "reply": null,
+      "expected_file": null
+    },
+    {
+      "query": "What is the annual fee of the Orbit Everyday card?",
+      "expected_kind": null,
+      "reply": null,
+      "expected_file": null
+    },
+    {
+      "query": "How do I open a savings account?",
+      "expected_kind": null,
+      "reply": null,
+      "expected_file": null
+    },
+    {
+      "query": "What is the foreclosure charge for a personal loan?",
+      "expected_kind": null,
+      "reply": null,
+      "expected_file": null
+    },
+    {
+      "query": "How do I factory reset the thermostat?",
+      "expected_kind": null,
+      "reply": null,
+      "expected_file": null
+    },
+    {
+      "query": "How many days of casual leave do I get?",
+      "expected_kind": null,
+      "reply": null,
+      "expected_file": null
+    }
+  ],
+  "conversations": [
+    {
+      "name": "Follow-ups (banking cards)",
+      "turns": [
+        {
+          "message": "What is the annual fee of the Orbit Everyday card?",
+          "expected_file": "credit_card_terms.docx",
+          "follow_up": false,
+          "reply": false
+        },
+        {
+          "message": "what about the Premier card?",
+          "expected_file": "credit_card_terms.docx",
+          "follow_up": true,
+          "reply": false
+        },
+        {
+          "message": "how many lounge visits does it include?",
+          "expected_file": "credit_card_terms.docx",
+          "follow_up": true,
+          "reply": false
+        }
+      ]
+    },
+    {
+      "name": "Follow-ups (loans)",
+      "turns": [
+        {
+          "message": "What is the interest rate on a personal loan?",
+          "expected_file": "loans_faq.txt",
+          "follow_up": false,
+          "reply": false
+        },
+        {
+          "message": "and what is the processing fee?",
+          "expected_file": "loans_faq.txt",
+          "follow_up": true,
+          "reply": false
+        },
+        {
+          "message": "can I foreclose it early?",
+          "expected_file": "loans_faq.txt",
+          "follow_up": true,
+          "reply": false
+        }
+      ]
+    },
+    {
+      "name": "Clarification reply inside a conversation",
+      "turns": [
+        {
+          "message": "How do I block it?",
+          "expected_file": null,
+          "follow_up": false,
+          "reply": false
+        },
+        {
+          "message": "my lost credit card",
+          "expected_file": "credit_card_terms.docx",
+          "follow_up": false,
+          "reply": true
+        }
+      ]
+    },
+    {
+      "name": "Context switching across three domains",
+      "turns": [
+        {
+          "message": "How many days of sick leave do I get?",
+          "expected_file": "leave_policy.docx",
+          "follow_up": false,
+          "reply": false
+        },
+        {
+          "message": "What is the UPI daily limit?",
+          "expected_file": "savings_account_guide.pdf",
+          "follow_up": false,
+          "reply": false
+        },
+        {
+          "message": "and how much can I withdraw from an ATM?",
+          "expected_file": "savings_account_guide.pdf",
+          "follow_up": true,
+          "reply": false
+        },
+        {
+          "message": "How do I factory reset the thermostat?",
+          "expected_file": "thermostat_t2_user_manual.pdf",
+          "follow_up": false,
+          "reply": false
+        },
+        {
+          "message": "and how long does it take?",
+          "expected_file": "thermostat_t2_user_manual.pdf",
+          "follow_up": true,
+          "reply": false
+        },
+        {
+          "message": "When is the Diwali holiday?",
+          "expected_file": "holiday_calendar_2026.csv",
+          "follow_up": false,
+          "reply": false
+        },
+        {
+          "message": "What is the tenure of a home loan?",
+          "expected_file": "loans_faq.txt",
+          "follow_up": false,
+          "reply": false
+        }
+      ]
+    }
+  ],
+  "voice_transcripts": [
+    {
+      "spoken": "um how many days of casual leave do i get",
+      "expected_file": "leave_policy.docx"
+    },
+    {
+      "spoken": "how do i factory reset the thermostat",
+      "expected_file": "thermostat_t2_user_manual.pdf"
+    },
+    {
+      "spoken": "what is the upi daily limit",
+      "expected_file": "savings_account_guide.pdf"
+    },
+    {
+      "spoken": "uh what's the annual fee for the premier card",
+      "expected_file": "credit_card_terms.docx"
+    },
+    {
+      "spoken": "when is the diwali holiday",
+      "expected_file": "holiday_calendar_2026.csv"
+    },
+    {
+      "spoken": "what is the warranty on the t2 pro",
+      "expected_file": "warranty_and_returns.txt"
+    },
+    {
+      "spoken": "how long does a personal loan take to get disbursed",
+      "expected_file": "loans_faq.txt"
+    },
+    {
+      "spoken": "what is the notice period for people managers",
+      "expected_file": "employee_handbook.pdf"
+    },
+    {
+      "spoken": "how do i connect the t2 to wifi",
+      "expected_file": "thermostat_t2_user_manual.pdf"
+    },
+    {
+      "spoken": "how much is the cheque return charge",
+      "expected_file": "service_charges.csv"
+    }
+  ],
+  "cross_domain_observations": [
+    "How do I raise a complaint?",
+    "What is the helpline number?",
+    "How long does a replacement take?"
+  ]
+}

@@ -22,6 +22,8 @@ from agents.orchestrator import handle_query                  # noqa: E402
 from agents.query_understanding import understand             # noqa: E402
 from agents.retrieval_agent import retrieve                   # noqa: E402
 
+CORE_DOMAINS = ("hr_policy", "smart_home_support")   # Milestones 1-3 evaluate these two domains
+
 TYPES = ["factual", "procedural", "comparative", "ambiguous"]
 
 # End-to-end test set: question, expected status, words the answer must contain, expected source file
@@ -48,7 +50,7 @@ def pct(a, b):
 
 
 def load_documents():
-    for domain in sorted(os.listdir("sample_docs")):
+    for domain in CORE_DOMAINS:
         for name in sorted(os.listdir(os.path.join("sample_docs", domain))):
             with open(os.path.join("sample_docs", domain, name), "rb") as f:
                 ingest_file(name, f.read(), domain)

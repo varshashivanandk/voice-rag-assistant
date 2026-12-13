@@ -3,6 +3,8 @@ import sys
 import tempfile
 
 os.environ.setdefault("RAG_DATA_DIR", tempfile.mkdtemp())
+CORE_DOMAINS = ("hr_policy", "smart_home_support")   # Milestones 1-3 evaluate these two domains
+
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_DIR)
 os.chdir(PROJECT_DIR)
@@ -22,7 +24,7 @@ MULTI_DIFFERENT_DOCS = "What is the price of the AirPure P5 and how many days of
 @pytest.fixture(scope="module", autouse=True)
 def knowledge_base():
     if vector_store.count() == 0:
-        for domain in sorted(os.listdir("sample_docs")):
+        for domain in CORE_DOMAINS:
             for name in sorted(os.listdir(os.path.join("sample_docs", domain))):
                 with open(os.path.join("sample_docs", domain, name), "rb") as f:
                     ingest_file(name, f.read(), domain)

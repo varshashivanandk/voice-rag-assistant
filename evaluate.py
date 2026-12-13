@@ -10,8 +10,10 @@ import vector_store
 from config import MIN_SCORE       
 
 
+CORE_DOMAINS = ("hr_policy", "smart_home_support")   # Milestones 1-3 evaluate these two domains
+
 def load_sample_documents():
-    for domain in sorted(os.listdir("sample_docs")):
+    for domain in CORE_DOMAINS:
         for filename in sorted(os.listdir(os.path.join("sample_docs", domain))):
             with open(os.path.join("sample_docs", domain, filename), "rb") as f:
                 ingest_file(filename, f.read(), domain)

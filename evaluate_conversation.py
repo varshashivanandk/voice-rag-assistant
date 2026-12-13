@@ -12,6 +12,8 @@ LP, HB, RW, HOL = "leave_policy.docx", "employee_handbook.pdf", "remote_work_it_
 MAN, TRB, WAR, SPC = ("thermostat_t2_user_manual.pdf", "troubleshooting_guide.docx",
                       "warranty_and_returns.txt", "product_specifications.csv")
 
+CORE_DOMAINS = ("hr_policy", "smart_home_support")   # Milestones 1-3 evaluate these two domains
+
 CLARIFICATION_CASES = [
     ("leave", "ambiguous", "Sick leave", LP),
     ("warranty", "ambiguous", "T2 Pro warranty period", (WAR, SPC)),
@@ -70,7 +72,7 @@ def pct(a, b):
 
 
 def load_documents():
-    for domain in sorted(os.listdir("sample_docs")):
+    for domain in CORE_DOMAINS:
         for name in sorted(os.listdir(os.path.join("sample_docs", domain))):
             with open(os.path.join("sample_docs", domain, name), "rb") as f:
                 ingest_file(name, f.read(), domain)
