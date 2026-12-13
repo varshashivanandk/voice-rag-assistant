@@ -39,6 +39,17 @@ def list_documents():
     return [dict(row) for row in rows]
 
 
+def get_document(doc_id):
+    with get_connection() as conn:
+        row = conn.execute("SELECT * FROM documents WHERE id = ?", (doc_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def delete_document(doc_id):
+    with get_connection() as conn:
+        conn.execute("DELETE FROM documents WHERE id = ?", (doc_id,))
+
+
 def list_domains():
     with get_connection() as conn:
         rows = conn.execute("SELECT DISTINCT domain FROM documents ORDER BY domain").fetchall()
