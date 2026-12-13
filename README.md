@@ -1,124 +1,132 @@
-# Development of AI-Based Knowledge Retrieval Platform with Query Resolution System
+# Voice RAG Assistant
 
-**Milestone 1:** knowledge base ingestion (PDF, DOCX, TXT, CSV → extraction → cleaning → chunking → embeddings → ChromaDB) and semantic retrieval.
-
-**Milestone 2:** multi-agent query resolution and response generation:
-
-```
-User Query → Query Understanding Agent → Retrieval Agent → Response Generation Agent → Final Response
-```
-
-- **Query Understanding Agent:** classifies the query as factual, procedural, comparative or ambiguous, and routes it.
-- **Retrieval Agent:** semantic search, ranking by relevance score, low-confidence filtering.
-- **Response Generation Agent:** grounded answer from the retrieved chunks (Groq LLM), with source attribution and a confidence indicator.
-- **Orchestrator:** runs the three agents in order, with error handling.
-
-**Milestone 3:** conversation, clarification, voice and transparency:
-
-```
-User Query → Conversation Memory → Query Understanding → Clarification check → Retrieval → Response Generation
-```
-
-- **Clarification Agent:** detects ambiguous, incomplete, missing-context, multiple-interpretation and multi-part questions, asks a targeted follow-up question with options, and refines the question after the user replies. Multi-part questions covered by one document are answered together.
-- **Conversation Memory Agent:** keeps each conversation's history and rewrites follow-ups ("what about casual leave?") into complete questions.
-- **Voice input and text-to-speech:** ask by speaking (Web Speech API) and review the transcript before sending; answers are read aloud while the text is shown.
-- **Response Transparency Panel:** an Evidence panel shows the retrieved chunks, relevance scores and citation references for each answer.
-
-**Built with:** Python + Flask, ChromaDB, SQLite, Groq API (LLM), React + Vite (frontend).
+An AI-based knowledge retrieval platform. It answers questions from your own documents, with citations, confidence and the evidence behind every answer. It asks for clarification when a question is unclear, remembers the conversation, supports voice input and spoken answers, and reports which questions the documents could not answer.
 
 ![Architecture](docs/system_architecture.jpeg)
 
-## How to run
+## Features
 
-You need Python 3.10+, Node.js 18+ and a free Groq API key from https://console.groq.com/keys.
+- **Knowledge bases.** Upload PDF, DOCX, TXT and CSV files into separate domains. Text is extracted, cleaned, chunked by section, embedded and indexed.
+- **Multi-agent query resolution.** Conversation Memory, Query Understanding, Clarification, Retrieval and Response Generation agents, coordinated by an orchestrator.
+- **Grounded answers.** Answers use only retrieved passages and cite them. If the documents do not contain the answer, the system says so and suggests the closest topics.
+- **Clarification.** Ambiguous, incomplete, context-free and multi-part questions get one targeted follow-up question with options.
+- **Conversation memory.** Follow-ups such as "what about casual leave?" are rewritten into complete questions. Switching domain starts clean.
+- **Voice.** Speak a question, review the transcript, and hear the answer (Web Speech API).
+- **Transparency.** An evidence panel shows retrieved passages, relevance scores, citations, rejected matches and agent timings.
+- **Analytics and knowledge gaps.** A dashboard shows usage, answer confidence, common themes, unanswered questions, recurring gaps and voice reliability, with filtering and CSV export.
+- **Production ready.** Admin token, rate limiting, health check, Docker image, Render blueprint and CI.
 
-**1. Backend** (terminal 1, in the project folder):
+**Built with:** Python, Flask, ChromaDB, SQLite, Groq API, React, Vite.
+
+## Quick start
+
+Requirements: Python 3.10+, Node.js 18+, and a free [Groq API key](https://console.groq.com/keys).
 
 ```bash
-pip install -r requirements.txt
-copy .env.example .env      # Windows (Mac/Linux: cp .env.example .env), then put your key in .env
-python app.py               # API on http://localhost:5000
+pip install -r requirements-dev.txt
+cp .env.example .env            # add GROQ_API_KEY
+python app.py                   # API on http://localhost:5000
 ```
-
-**2. Frontend** (terminal 2):
 
 ```bash
 cd frontend
 npm install
-npm run dev                 # open http://localhost:5173
+npm run dev                     # open http://localhost:5173
 ```
 
-Upload the files in `sample_docs/hr_policy` with the domain `hr_policy`, and the files in `sample_docs/smart_home_support` with the domain `smart_home_support`. Then ask questions.
+To load the sample documents automatically, start the API with `SEED_SAMPLE_DOCS=true`. Otherwise upload the files in `sample_docs/<domain>` with the matching domain name. The first run downloads the embedding model (about 80 MB).
 
-The first run downloads the embedding model (about 80 MB).
+Voice input needs Chrome or Edge and microphone permission.
+
+## Sample knowledge bases
+
+| Domain | Documents |
+|---|---|
+| `hr_policy` | employee handbook (PDF), leave policy (DOCX), remote work and IT FAQ (TXT), holiday calendar (CSV) |
+| `smart_home_support` | thermostat manual (PDF), troubleshooting guide (DOCX), warranty and returns (TXT), product specifications (CSV) |
+| `banking_support` | savings account guide (PDF), credit card terms (DOCX), loans FAQ (TXT), service charges (CSV) |
+
+`python make_sample_docs.py` regenerates them.
+
+## Deployment
+
+The image serves the API and the built frontend from one service. On Render, create a Blueprint from this repository (`render.yaml`), set `GROQ_API_KEY`, and deploy. See [`docs/deployment.md`](docs/deployment.md) for sizing, the Vercel option and a production checklist.
+
+```bash
+docker build -t voice-rag-assistant .
+docker run -p 10000:10000 -e GROQ_API_KEY=... -e SEED_SAMPLE_DOCS=true -v rag-data:/var/data voice-rag-assistant
+```
+
+## Configuration
+
+Set through environment variables (see `.env.example`).
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `GROQ_API_KEY` | none | answer generation |
+| `ADMIN_TOKEN` | empty | protects uploads, document removal and analytics |
+| `RAG_DATA_DIR` | `./data` | storage location |
+| `MIN_SCORE`, `TOP_K`, `LEXICAL_WEIGHT`, `RELATIVE_CUTOFF` | 0.45, 5, 0.10, 0.30 | retrieval |
+| `CHUNK_SIZE`, `CHUNK_OVERLAP` | 800, 120 | chunking |
+| `SEED_SAMPLE_DOCS` | false | load sample documents on first start |
+
+The full list is in [`docs/8_technical_documentation.md`](docs/8_technical_documentation.md).
 
 ## Tests and evaluation
 
 ```bash
-pytest                      # 47 tests (Milestones 1-3); no API key needed
-python evaluate.py          # Milestone 1 retrieval evaluation -> evaluation/results.md
-python evaluate_agents.py   # Milestone 2 evaluation -> evaluation/milestone2_results.md
-python evaluate_conversation.py   # Milestone 3 evaluation -> evaluation/milestone3_results.md
+pytest                            # 79 tests, no API key needed
+python evaluate.py                # M1 retrieval
+python evaluate_agents.py         # M2 agents
+python evaluate_conversation.py   # M3 clarification and memory
+python evaluate_e2e.py            # M4 end-to-end, three domains, analytics validation
+python evaluate_optimization.py   # M4 settings study
+python demo_traffic.py <url>      # fill the analytics dashboard on a running instance
 ```
 
-## Files
+Reports are written to `evaluation/`. Answer-quality checks need `GROQ_API_KEY`.
+
+## Project layout
 
 ```
-app.py                      Flask API routes
-config.py                   settings (chunk size, top-k, min score, Groq model)
-ingestion.py                text extraction, cleaning, chunking
-vector_store.py             embeddings + ChromaDB (store and search)
-database.py                 SQLite list of uploaded documents
-agents/
-  memory_agent.py           M3 Conversation Memory Agent
-  clarification_agent.py    M3 Clarification Agent
-  query_understanding.py    M2.1 Query Understanding Agent
-  retrieval_agent.py        M2.2 Retrieval Agent
-  response_agent.py         M2.3 Response Generation Agent
-  orchestrator.py           M2.4 multi-agent orchestration layer
-  schemas.py                standard request/response format between agents
-  prompts.py                LLM prompts
-  llm.py                    Groq API wrapper
-frontend/                   React app
-  src/components/UploadPanel.jsx        document upload and library
-  src/components/ChatPanel.jsx          conversation, voice input, read-aloud
-  src/components/AnswerCard.jsx         answer, citations, sources, confidence
-  src/components/ClarificationCard.jsx  follow-up question with options
-  src/components/TransparencyPanel.jsx  retrieved chunks, scores, citations
-  src/hooks/useSpeech.js                Web Speech API (speech-to-text, text-to-speech)
-evaluate.py                 Milestone 1 retrieval evaluation
-evaluate_agents.py          Milestone 2 evaluation
-evaluate_conversation.py    Milestone 3 evaluation
-sample_docs/                test documents: 2 domains x 4 file types
-evaluation/                 test queries + results
+app.py                      Flask API and frontend serving
+config.py                   settings
+ingestion.py                extraction, cleaning, chunking
+vector_store.py             embeddings and ChromaDB
+database.py                 document metadata (SQLite)
+analytics.py                query analytics and knowledge gap detection
+security.py                 admin token and rate limit
+seed.py                     sample document loader
+text_utils.py               shared text helpers
+agents/                     memory, understanding, clarification, retrieval, response, orchestrator, prompts
+frontend/src/               React app (chat, evidence, library, analytics, voice)
+sample_docs/                three domains, four file types each
+evaluation/                 labelled queries and reports
 tests/                      automated tests
-docs/                       research, architecture, tech stack, evaluations
+docs/                       documentation
+Dockerfile, render.yaml     deployment
 ```
 
-## API
+## API summary
 
-| Method | Route | What it does |
+| Method | Route | Purpose |
 |---|---|---|
-| POST | `/api/upload` | Upload files (form fields `files`, `domain`) |
-| GET | `/api/documents` | List uploaded documents |
-| GET | `/api/domains` | List domains |
-| POST | `/api/search` | `{"question", "top_k", "domain"}` → most relevant chunks with scores |
-| POST | `/api/ask` | `{"question", "domain", "session_id", "clarification_reply"}` → answer, query type, sources, confidence, clarification, memory, transparency data |
-| GET | `/api/session/<id>` | Conversation history of a session |
-| DELETE | `/api/session/<id>` | Clear a conversation (New conversation button) |
+| POST | `/api/ask` | ask a question |
+| POST | `/api/upload` | upload documents (admin) |
+| GET, DELETE | `/api/documents`, `/api/documents/<id>` | list and remove documents |
+| POST | `/api/search` | raw semantic search |
+| GET | `/api/analytics/overview` | analytics (admin) |
+| GET | `/api/health` | health check |
 
-## Results
+All routes are listed in [`docs/8_technical_documentation.md`](docs/8_technical_documentation.md).
 
-| Milestone | Test | Result |
-|---|---|---|
-| 1 | Retrieval, 40 questions | Top-1 96.9 %, Top-3 100 %, Top-5 100 % |
-| 2 | Query classification, 41 queries | 41 of 41 (100 %) |
-| 2 | Retrieval Agent, 40 questions | factual 14/16, procedural 8/8, comparative 7/8, unavailable 7/8 |
-| 2 | End-to-end answers (Groq `openai/gpt-oss-120b`), 14 questions | 12 of 14 passed |
-| 3 | Clarification detection, 24 queries | 24 of 24 (100 %) |
-| 3 | Clarification resolution, 13 replies | 13 of 13 (100 %) |
-| 3 | Multi-turn conversations, 13 turns | 12 of 13 (92.3 %) |
+## Documentation
 
-Details are in [`docs/5_milestone2_agents.md`](docs/5_milestone2_agents.md) and [`docs/6_milestone3.md`](docs/6_milestone3.md).
-
-Voice input needs Chrome or Edge and microphone permission (allowed on localhost).
+| Document | Contents |
+|---|---|
+| [`docs/7_milestone4.md`](docs/7_milestone4.md) | analytics, end-to-end testing, optimisation |
+| [`docs/8_technical_documentation.md`](docs/8_technical_documentation.md) | architecture, pipelines, data models, API, configuration |
+| [`docs/9_project_report.md`](docs/9_project_report.md) | project report |
+| [`docs/deployment.md`](docs/deployment.md) | deployment guide |
+| [`docs/demo_script.md`](docs/demo_script.md) | demonstration walkthrough |
+| `docs/1` to `docs/6` | research, architecture, evaluations for milestones 1 to 3 |

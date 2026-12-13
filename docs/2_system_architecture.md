@@ -112,3 +112,14 @@ Implemented in Milestone 1: every step above. Implemented in Milestone 2: Query 
 **Response** (designed, for the future `/api/ask`)
 
 `{"answer": "... [1]", "citations": [{"number": 1, "filename": "leave_policy.docx", "page": null, "score": 0.802}], "confidence": 0.802, "intent": "factual", "needs_clarification": false, "results": [...], "steps": ["memory", "query_understanding", "retrieval", "response_generation"]}`
+## Milestone 4 additions
+
+| Component | Where | Status |
+|---|---|---|
+| Query analytics and knowledge gap detection | `analytics.py`, `/api/analytics/*` | Built (M4) |
+| Analytics dashboard | `frontend/src/components/AnalyticsDashboard.jsx` | Built (M4) |
+| Admin token and rate limiting | `security.py` | Built (M4) |
+| Document removal, health endpoint, static frontend serving | `app.py` | Built (M4) |
+| Docker image, Render blueprint, CI | `Dockerfile`, `render.yaml`, `.github/workflows/ci.yml` | Built (M4) |
+
+See `docs/8_technical_documentation.md` for the complete architecture.

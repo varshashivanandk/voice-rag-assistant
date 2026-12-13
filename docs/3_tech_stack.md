@@ -14,5 +14,11 @@
 | Metadata database | SQLite (Python built-in `sqlite3`) | List of uploaded documents; no setup |
 | Agents | Plain Python modules (`agents/`) | Conversation Memory, Query Understanding, Clarification, Retrieval, Response Generation + orchestrator; easy to read and explain |
 | LLM | Groq API (`openai/gpt-oss-120b`), python-dotenv for the key | Writes grounded answers; rewrites follow-up questions; writes clarification questions; fallback for unclear query classification |
-| Testing | pytest + Flask test client | 35 automated tests (LLM replaced by a fake in tests) |
+| Testing | pytest + Flask test client | 79 automated tests (LLM and, in M4 tests, the embedding model replaced by fakes) |
 | Sample data | reportlab (PDF), python-docx (DOCX) | Creates the test documents |
+| Analytics store | SQLite (`analytics.db`) | Question log, evidence references and voice events, kept apart from the knowledge base |
+| Web server | gunicorn | Production server for the Flask app (one worker, several threads) |
+| Container | Docker (multi-stage: Node build, Python runtime) | One image with the API and the built frontend |
+| Hosting | Render (blueprint in `render.yaml`) | Persistent disk, HTTPS for voice input |
+| CI | GitHub Actions | Runs the tests and the frontend build on every push |
+

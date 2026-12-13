@@ -1,4 +1,4 @@
-# Voice Test Checklist (Milestone 3.3)
+# Voice Test Checklist
 
 Test in Chrome or Edge. Mark each ✔ / ✘ with a note.
 
@@ -18,3 +18,18 @@ Test in Chrome or Edge. Mark each ✔ / ✘ with a note.
 | 12 | Voice settings: change language to English (US), pick a voice, speed 1.3× | Recognition and reading use the new settings | |
 | 13 | Tick "Send spoken questions automatically" | Clear speech is sent without pressing Ask | |
 | 14 | Spoken follow-up: "what about casual leave?" | Shown as "Understood as: …" and answered | |
+| 15 | Play a long answer (more than 5 sentences) | The whole answer is read without stopping early | |
+| 16 | Pause, then press Resume after a few seconds | Reading continues from the same place | |
+| 17 | Disconnect the network, press the microphone | "needs an internet connection" message, typing still works | |
+| 18 | Open Voice settings | Shows whether voice input and reading aloud are available | |
+| 19 | Open the deployed site over http (not https) | "needs a secure (https) connection" message | |
+| 20 | After the tests, open Analytics, Voice reliability | Counts match the attempts made (clean, no speech, errors) | |
+
+## Browser compatibility
+
+| Browser | Voice input | Read aloud | Notes |
+|---|---|---|---|
+| Chrome (desktop, Android) | | | |
+| Edge (desktop) | | | |
+| Safari (macOS, iOS) | | | |
+| Firefox | | | Voice input is expected to be unavailable; typing and reading aloud should work |
