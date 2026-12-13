@@ -17,10 +17,10 @@ def create_embeddings(texts):
     return [list(map(float, vector)) for vector in embedding_model(texts)]
 
 
-def add_chunks(doc_id, filename, domain, chunks):
+def add_chunks(doc_id, filename, domain, chunks, target=None):
     """Store chunks with their vectors and metadata in ChromaDB."""
     texts = [c["text"] for c in chunks]
-    collection.add(
+    (collection if target is None else target).add(
         ids=[f"{doc_id}_{i}" for i in range(len(chunks))],
         embeddings=create_embeddings(texts),
         documents=texts,
@@ -35,14 +35,16 @@ def add_chunks(doc_id, filename, domain, chunks):
     )
 
 
-def search(question, top_k=TOP_K, domain=None):
+def search(question, top_k=TOP_K, domain=None, target=None):
     """Semantic search: return the top_k chunks most similar to the question."""
-    if collection.count() == 0:
+    target = collection if target is None else target
+    total = target.count()
+    if total == 0:
         return []
-    results = collection.query(
+    results = target.query(
         query_embeddings=create_embeddings([question]),
-        n_results=min(top_k, collection.count()),
-        where={"domain": domain} if domain else None,   
+        n_results=min(top_k, total),
+        where={"domain": domain} if domain else None,
     )
     hits = []
     for i in range(len(results["ids"][0])):
@@ -61,6 +63,10 @@ def search(question, top_k=TOP_K, domain=None):
             "low_relevance": score < MIN_SCORE,
         })
     return hits
+
+
+def delete_document(doc_id):
+    collection.delete(where={"doc_id": doc_id})
 
 
 def count():

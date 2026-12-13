@@ -131,14 +131,14 @@ def split_into_chunks(text, chunk_size=CHUNK_SIZE, overlap=CHUNK_OVERLAP):
 
 
 # All steps together
-def file_to_chunks(filename, file_bytes):
+def file_to_chunks(filename, file_bytes, chunk_size=CHUNK_SIZE, overlap=CHUNK_OVERLAP):
     """Returns a list of chunks: {"text": ..., "page": ..., "section": ...}"""
     chunks = []
     for piece in extract_text(filename, file_bytes):
         text = clean_text(piece["text"])
         for section in split_into_sections(text):
             heading = section_heading(section)
-            for chunk_text in split_into_chunks(section):
+            for chunk_text in split_into_chunks(section, chunk_size, overlap):
                 chunks.append({"text": chunk_text, "page": piece["page"], "section": heading})
     return chunks
 
