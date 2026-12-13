@@ -39,7 +39,7 @@ class RetrievalResult(TypedDict):              # Retrieval Agent -> Response Gen
     status: str               # "ok" | "no_results" | "error"
     error: Optional[str]
     chunks: List[Chunk]       # kept chunks, ranked by score (highest first)
-    filtered_out: int         # chunks dropped because score < min_score
+    filtered_out: int         # chunks dropped by the score threshold or the relative cutoff
     top_score: float
     min_score: float
 

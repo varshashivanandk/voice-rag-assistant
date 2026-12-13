@@ -11,12 +11,15 @@
 # 5. Detects follow-ups whose context is missing (no earlier conversation to refer to).
 #
 # Memory is separate from the knowledge base: it lives only in the server's memory (never in
-# ChromaDB or SQLite) and is cleared when the server restarts or the user starts a new conversation.
+# ChromaDB or SQLite). Sessions expire after SESSION_TTL_MINUTES of inactivity, at most MAX_SESSIONS
+# are kept, and a session is cleared when the user starts a new conversation.
 
 import re
 import threading
+import time
 
 from agents import llm, prompts
+from config import MAX_SESSIONS, SESSION_TTL_MINUTES
 
 AGENT = "conversation_memory"
 MAX_TURNS = 10            # turns stored per session
@@ -37,8 +40,21 @@ _sessions = {}            # session_id -> {"turns": [...], "pending": None or di
 _lock = threading.Lock()
 
 
+def _evict():
+    """Drop sessions idle for longer than the TTL, and the oldest ones beyond MAX_SESSIONS."""
+    cutoff = time.time() - SESSION_TTL_MINUTES * 60
+    for key in [k for k, v in _sessions.items() if v["used"] < cutoff]:
+        del _sessions[key]
+    for key in sorted(_sessions, key=lambda k: _sessions[k]["used"])[:max(0, len(_sessions) - MAX_SESSIONS + 1)]:
+        del _sessions[key]
+
+
 def _session(session_id):
-    return _sessions.setdefault(session_id, {"turns": [], "pending": None})
+    if session_id not in _sessions:
+        _evict()
+        _sessions[session_id] = {"turns": [], "pending": None, "used": time.time()}
+    _sessions[session_id]["used"] = time.time()
+    return _sessions[session_id]
 
 
 def words(text):
