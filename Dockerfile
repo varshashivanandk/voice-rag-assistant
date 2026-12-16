@@ -13,7 +13,7 @@ COPY requirements.txt ./
 RUN pip install -r requirements.txt
 
 # Download the embedding model at build time so the first request is fast
-RUN python -c "from chromadb.utils.embedding_functions import DefaultEmbeddingFunction as E; E()(['warm up'])" || true
+RUN python -c "from chromadb.utils.embedding_functions import DefaultEmbeddingFunction as E; E()(['warm up'])"
 COPY . .
 COPY --from=frontend /build/dist ./frontend/dist
 RUN useradd --create-home app && mkdir -p /var/data && chown -R app /var/data /home/app /app
