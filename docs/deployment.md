@@ -37,6 +37,30 @@ Use this only if you want Vercel hosting for the interface.
 
 The admin token is entered in the interface and kept in the browser session only.
 
+## Hugging Face Spaces (free)
+
+A Docker Space runs the same image with 16 GB of memory on the free tier. Storage is not persistent: uploaded documents and analytics are cleared when the Space restarts, and the sample documents are loaded again on start.
+
+1. Create a Space at huggingface.co/new-space. Choose **Docker** (Blank) and **Public** or **Private**.
+2. Under **Settings → Variables and secrets** add the secrets `GROQ_API_KEY` and `ADMIN_TOKEN`, and the variable `SEED_SAMPLE_DOCS` with the value `true`.
+3. Create a write access token at huggingface.co/settings/tokens.
+4. Clone the Space, copy the project into it and add the Space header to `README.md`:
+
+```
+---
+title: Voice RAG Assistant
+emoji: 📚
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 10000
+pinned: false
+---
+```
+
+5. Commit and push. Git asks for the username and the token as the password. The build takes several minutes.
+6. Open the direct address `https://<user>-<space>.hf.space`. The microphone does not work inside the embedded Space page, so use the direct address for voice.
+
 ## Other hosts
 
 Any host that runs a Docker container with a persistent volume works (Fly.io, Railway, a VM). Set `PORT`, mount a volume at `/var/data`, and pass the same environment variables. Hugging Face Spaces (Docker) offers more memory on the free tier, but storage is not persistent without a paid volume; use `SEED_SAMPLE_DOCS=true`.

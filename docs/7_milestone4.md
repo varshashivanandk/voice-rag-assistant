@@ -124,6 +124,52 @@ Sessions expire after `SESSION_TTL_MINUTES` (120) of inactivity and at most `MAX
 - Playback: answers are split into sentence-sized pieces so long answers are read completely; a voice matching the selected language is chosen automatically; pause, resume and stop work across pieces.
 - Browser compatibility: unsupported browsers see a message and typing keeps working; Voice settings shows what the browser supports.
 
+### Measurements
+
+Measured with the Groq `openai/gpt-oss-120b` model on the three sample knowledge bases (103 chunks).
+
+| Setting study | Hit rate | Top-1 | MRR | Unavailable refused |
+|---|---|---|---|---|
+| Milestone 3 baseline | 91.7 % | 79.2 % | 0.854 | 75 % |
+| Final configuration | 91.7 % | 85.4 % | 0.885 | 75 % |
+
+The final configuration adds a small lexical bonus to the ordering of results and a relative score cutoff. Scores and the absolute threshold are unchanged.
+
+| Chunk size / overlap | Chunks | Hit rate | Top-1 | MRR |
+|---|---|---|---|---|
+| 400 / 60 | 124 | 93.8 % | 85.4 % | 0.896 |
+| 400 / 120 | 125 | 95.8 % | 85.4 % | 0.906 |
+| 400 / 200 | 128 | 97.9 % | 87.5 % | 0.924 |
+| 600 / 120 | 107 | 91.7 % | 85.4 % | 0.885 |
+| 800 / 120 (default) | 103 | 91.7 % | 85.4 % | 0.885 |
+| 1200 / 120 | 103 | 91.7 % | 85.4 % | 0.885 |
+
+Smaller chunks with more overlap retrieved the expected passage more often on this question set. Results for 600 characters and above were identical to the default because the sample sections are shorter than those sizes. Changing the default also changes the stored chunks, so the full test suite and the end-to-end evaluation should be repeated before adopting a new size. Search time stayed between 280 and 340 ms across all settings.
+
+| Answer prompt | Checks passed | Average words |
+|---|---|---|
+| Milestone 3 | 83.3 % | 38.3 |
+| Final | 88.9 % | 40.2 |
+
+### End-to-end results
+
+| Measure | Result |
+|---|---|
+| Relevant chunk retrieved (60 questions) | 55 (91.7 %) |
+| Top-1 on answerable questions | 41 of 48 (85.4 %) |
+| Routing to the correct domain | 48 of 48 |
+| Unnecessary clarification requests | 0 of 48 |
+| False refusals | 4 of 48 |
+| Grounded answers | 17 of 18 (94.4 %) |
+| Clarification detection / resolution | 13 of 13 / 7 of 7 |
+| Memory consistency | 14 of 15 (93.3 %), 0 context leaks |
+| Voice transcripts | 8 of 10 |
+| Analytics accuracy | all counts match (135 of 135) |
+| Knowledge gaps detected | 12 of 12 |
+| Response time | average 2.8 s, p95 6.5 s |
+
+Response time includes Groq free-tier rate-limit retries. Generation takes about 1.7 s on average and retrieval about 1.1 s in this run.
+
 ## 4. Documentation and demonstration (M4.4)
 
 | Document | Contents |

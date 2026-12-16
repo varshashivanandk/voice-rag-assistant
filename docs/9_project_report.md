@@ -74,8 +74,22 @@ Retrieval ranking and filtering, confidence calibration, prompts, routing rules,
 | 3 | Clarification resolution, 13 replies | 13 of 13 (100 %) |
 | 3 | Multi-turn conversations, 13 turns | 12 of 13 (92.3 %) |
 | 4 | Query classification, 51 queries | 51 of 51 (rules only) |
-| 4 | End-to-end, three domains | `evaluation/milestone4_e2e_results.md` |
-| 4 | Optimisation study | `evaluation/milestone4_optimization.md` |
+| 4 | Retrieval, 60 questions, three domains | relevant chunk retrieved for 55 of 60 (91.7 %); top-1 41 of 48 answerable (85.4 %) |
+| 4 | Query routing to the right domain | 48 of 48 (100 %) |
+| 4 | Unnecessary clarifications on answerable questions | 0 of 48 |
+| 4 | Grounded answers (expected status, key fact, expected document) | 17 of 18 (94.4 %) |
+| 4 | Clarification detection and resolution, 13 queries | 13 of 13 and 7 of 7 (100 %) |
+| 4 | Multi-turn memory, 15 turns | 14 of 15 (93.3 %); 0 of 7 new questions received earlier context |
+| 4 | Voice transcripts, 10 inputs | 8 of 10 (80 %) |
+| 4 | Transparency data consistent | 44 of 44 (100 %) |
+| 4 | Analytics compared with actual interactions | 135 of 135 recorded; all counts match |
+| 4 | Knowledge gap detection | 12 of 12 known gaps found; 9 additional weak-coverage groups reported among 21 |
+| 4 | Gap re-check after adding a document | covered gap detected; 0 other gaps wrongly marked covered |
+| 4 | Response time (Groq, free tier) | average 2.8 s, median 2.2 s, 95th percentile 6.5 s |
+| 4 | Optimisation, M3 baseline to final | top-1 79.2 % to 85.4 %; mean reciprocal rank 0.854 to 0.885; hit rate 91.7 % unchanged |
+| 4 | Answer prompt, M3 to final | 83.3 % to 88.9 % of checks passed |
+
+Full reports: `evaluation/milestone4_e2e_results.md` and `evaluation/milestone4_optimization.md`.
 
 ## 8. Limitations
 
@@ -86,6 +100,8 @@ Retrieval ranking and filtering, confidence calibration, prompts, routing rules,
 - Voice features rely on the browser's Web Speech API: Chrome or Edge, an internet connection for recognition, and a secure origin. Recognition accuracy varies with accent and noise.
 - Knowledge gap detection groups questions by shared key terms; paraphrases using different vocabulary can fall into separate groups.
 - Access control is a single shared admin token, not per-user accounts.
+- A fixed relevance threshold cannot fully separate weakly matching answerable questions from questions the documents do not cover. In the end-to-end test, 4 of 48 answerable questions scored between 0.35 and 0.46 and were refused, and one unavailable question scored 0.49 and was answered.
+- 17 of 44 answered questions received Low confidence because confidence is derived from the embedding similarity of the best passage, which is conservative for this model.
 - The sample knowledge bases are small. Results on large document collections have not been measured.
 
 ## 9. Future enhancements
