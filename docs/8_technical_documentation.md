@@ -112,7 +112,7 @@ A document can be removed with `DELETE /api/documents/<id>`: its chunks, record 
 Document: chunk text. ID: `<doc_id>_<n>`. Metadata: `doc_id`, `filename`, `domain`, `chunk_index`, `section`, `page` (0 = none).
 
 ### Session memory
-In-process dictionary: `session_id → {turns, pending clarification, last used}`. Not persisted; cleared on restart.
+In-process dictionary: `session_id → {turns, pending clarification, last used}`. Not persisted by the server and cleared on restart; see Chat history below for how saved conversations rebuild it.
 
 ### Chat history
 Saved conversations live in the browser (`localStorage`, key `rag-conversations`): up to 30 conversations of up to 30 turns, with trace data removed and passage text shortened. The server stores nothing, so history works on hosts with temporary disks. When a saved conversation is opened, the frontend sends its last turns to `POST /api/session/<id>/restore`, which rebuilds the server-side memory so follow-up questions keep working after a restart. A clarification that was waiting for a reply cannot be restored; the question is shown with a note to ask it again. History is per browser and is not shared between devices.

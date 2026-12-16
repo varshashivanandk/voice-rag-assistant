@@ -23,7 +23,7 @@ The platform is a retrieval-augmented generation system with a small set of coop
 | Stage | Component |
 |---|---|
 | Knowledge ingestion | Extraction, cleaning, section-aware chunking, embeddings (all-MiniLM-L6-v2), ChromaDB index, SQLite metadata |
-| Conversation memory | Per-session history, follow-up detection, rewriting into standalone questions, bounded context |
+| Conversation memory | Per-session history, follow-up detection, rewriting into standalone questions, bounded context, saved conversations restored from the browser |
 | Query understanding | Rule-based classification with LLM fallback; routing to single search, multi-search or clarification |
 | Clarification | Detection of ambiguous, incomplete, missing-context, multiple-interpretation and multi-part questions; targeted follow-up questions with options |
 | Retrieval | Semantic search, lexical re-ranking, similarity threshold, relative cutoff, rejected-match reporting |
@@ -81,7 +81,7 @@ Retrieval ranking and filtering, confidence calibration, prompts, routing rules,
 
 - Retrieval quality depends on a small general-purpose embedding model and on the structure of the source documents. Scanned PDFs without a text layer are not supported (no OCR).
 - Answers need an LLM API key. Without it the system returns the best matching passages.
-- Conversation memory is held in process memory: it is lost on restart and requires a single server process.
+- Server-side conversation memory is held in process memory and requires a single server process. Saved conversations live in the browser and rebuild the server session when reopened, so history is per browser and not shared between devices.
 - Clarification and classification rules are tuned for English and for the sample domains; other domains may need additional rules or examples.
 - Voice features rely on the browser's Web Speech API: Chrome or Edge, an internet connection for recognition, and a secure origin. Recognition accuracy varies with accent and noise.
 - Knowledge gap detection groups questions by shared key terms; paraphrases using different vocabulary can fall into separate groups.
@@ -91,7 +91,7 @@ Retrieval ranking and filtering, confidence calibration, prompts, routing rules,
 ## 9. Future enhancements
 
 - Hybrid retrieval with a keyword index and a cross-encoder re-ranker; OCR for scanned documents.
-- Persistent, shared conversation memory (for example Redis) to allow several server processes.
+- Server-side conversation history with user accounts, stored in a database, so history follows the user across devices and several server processes can share memory.
 - Embedding-based clustering of unanswered questions for gap detection; automatic suggested document outlines for each gap.
 - User accounts and roles, per-domain access, and document versioning.
 - Answer feedback (helpful or not helpful) feeding the analytics.
