@@ -125,7 +125,8 @@ All routes are listed in [`docs/8_technical_documentation.md`](docs/8_technical_
 
 | Document | Contents |
 |---|---|
+| `docs/1` to `docs/6` | research, architecture, evaluations for milestones 1 to 3 |
 | [`docs/7_milestone4.md`](docs/7_milestone4.md) | analytics, end-to-end testing, optimisation |
 | [`docs/8_technical_documentation.md`](docs/8_technical_documentation.md) | architecture, pipelines, data models, API, configuration |
 | [`docs/9_project_report.md`](docs/9_project_report.md) | project report |
-| `docs/1` to `docs/6` | research, architecture, evaluations for milestones 1 to 3 |
+| [\`docs/deployment.md\`](docs/deployment.md) | Render deployment instructions and configuration |
