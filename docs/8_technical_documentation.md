@@ -210,4 +210,3 @@ python evaluate_e2e.py
 python evaluate_optimization.py
 ```
 
-Deployment on Render and Vercel is described in `docs/deployment.md`.

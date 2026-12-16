@@ -177,5 +177,3 @@ Response time includes Groq free-tier rate-limit retries. Generation takes about
 | `README.md` | overview, setup, tests, API summary |
 | `docs/8_technical_documentation.md` | architecture, components, pipelines, data models, API, configuration, execution |
 | `docs/9_project_report.md` | problem, objectives, design, implementation, testing, optimisation, limitations, results, future work |
-| `docs/deployment.md` | deploying to Render (single service) or Render plus Vercel |
-| `docs/demo_script.md` | final demonstration walkthrough |

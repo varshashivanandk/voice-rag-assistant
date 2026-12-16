@@ -51,7 +51,7 @@ Voice input needs Chrome or Edge and microphone permission.
 
 ## Deployment
 
-The image serves the API and the built frontend from one service. On Render, create a Blueprint from this repository (`render.yaml`), set `GROQ_API_KEY`, and deploy. See [`docs/deployment.md`](docs/deployment.md) for sizing, the Vercel option and a production checklist.
+The image serves the API and the built frontend from one service. On Render, create a Blueprint from this repository (`render.yaml`), set `GROQ_API_KEY`, and deploy.
 
 ```bash
 docker build -t voice-rag-assistant .
@@ -128,6 +128,4 @@ All routes are listed in [`docs/8_technical_documentation.md`](docs/8_technical_
 | [`docs/7_milestone4.md`](docs/7_milestone4.md) | analytics, end-to-end testing, optimisation |
 | [`docs/8_technical_documentation.md`](docs/8_technical_documentation.md) | architecture, pipelines, data models, API, configuration |
 | [`docs/9_project_report.md`](docs/9_project_report.md) | project report |
-| [`docs/deployment.md`](docs/deployment.md) | deployment guide |
-| [`docs/demo_script.md`](docs/demo_script.md) | demonstration walkthrough |
 | `docs/1` to `docs/6` | research, architecture, evaluations for milestones 1 to 3 |
