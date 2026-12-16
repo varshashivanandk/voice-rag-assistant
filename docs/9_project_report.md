@@ -1,6 +1,6 @@
 # Development of an AI-Based Knowledge Retrieval Platform with Query Resolution System
 
-Project report
+Project Report
 
 ## 1. Problem statement
 

@@ -15,7 +15,7 @@ Every question that passes through the orchestrator is recorded in an analytics 
 Code: `analytics.py`, endpoints under `/api/analytics`, UI in `frontend/src/components/AnalyticsDashboard.jsx`.
 
 ### What is recorded
-One row per resolved question (a multi-part question produces one row per part, linked by `turn_id`):
+One row per resolved question (a multi-part question produces one row per part, which is linked by `turn_id`):
 
 | Group | Fields |
 |---|---|
