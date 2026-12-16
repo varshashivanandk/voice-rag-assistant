@@ -33,7 +33,10 @@ export default function Turn({ turn, canReply, onReply, tts, speakOptions, shown
       )}
 
       {result.status === "needs_clarification" ? (
-        <ClarificationCard result={result} canReply={canReply} onReply={onReply} />
+        <>
+          <ClarificationCard result={result} canReply={canReply} onReply={onReply} />
+          {turn.stale && <p className="note">This conversation was restored, so please ask the question again.</p>}
+        </>
       ) : (
         answers.map((answer, i) => (
           <AnswerCard

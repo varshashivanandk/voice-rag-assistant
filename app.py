@@ -201,6 +201,13 @@ def session_history(session_id):
     return jsonify(memory_agent.get_history(session_id))
 
 
+@app.route("/api/session/<session_id>/restore", methods=["POST"])
+@rate_limited
+def restore_session(session_id):
+    turns = (request.get_json(silent=True) or {}).get("turns", [])
+    return jsonify({"restored": memory_agent.restore(session_id, turns)})
+
+
 @app.route("/api/session/<session_id>", methods=["DELETE"])
 def clear_session(session_id):
     memory_agent.clear(session_id)

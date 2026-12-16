@@ -46,6 +46,8 @@ export function askQuestion(question, domain, sessionId, clarificationReply = fa
   });
 }
 
+export const restoreSession = (sessionId, turns) =>
+  request(`/api/session/${sessionId}/restore`, { method: "POST", json: { turns } });
 export const clearSession = (sessionId) => request(`/api/session/${sessionId}`, { method: "DELETE" });
 
 export function reportVoiceEvent(event, details = {}) {

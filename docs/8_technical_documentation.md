@@ -114,6 +114,9 @@ Document: chunk text. ID: `<doc_id>_<n>`. Metadata: `doc_id`, `filename`, `domai
 ### Session memory
 In-process dictionary: `session_id → {turns, pending clarification, last used}`. Not persisted; cleared on restart.
 
+### Chat history
+Saved conversations live in the browser (`localStorage`, key `rag-conversations`): up to 30 conversations of up to 30 turns, with trace data removed and passage text shortened. The server stores nothing, so history works on hosts with temporary disks. When a saved conversation is opened, the frontend sends its last turns to `POST /api/session/<id>/restore`, which rebuilds the server-side memory so follow-up questions keep working after a restart. A clarification that was waiting for a reply cannot be restored; the question is shown with a note to ask it again. History is per browser and is not shared between devices.
+
 ### Final response (`POST /api/ask`)
 `query`, `status`, `answer`, `query_type`, `sources[]`, `confidence{level,score,reason}`, `understanding`, `retrieval{chunks[],rejected[],top_score,min_score,filtered_out}`, `memory`, `clarification`, `parts[]`, `trace[]`, `suggestions[]`, `latency_ms`, `analytics{turn_id,ids[]}`, `errors[]`.
 
@@ -132,6 +135,7 @@ Routes marked **admin** require the header `X-Admin-Token: <token>` (or `Authori
 | POST | `/api/search` | `{question, top_k, domain}` returns ranked chunks with scores |
 | POST | `/api/ask` | `{question, domain, session_id, clarification_reply, input_mode}`; rate limited |
 | GET, DELETE | `/api/session/<id>` | conversation history, clear conversation |
+| POST | `/api/session/<id>/restore` | `{turns[]}` rebuilds an empty session from client-held history; no effect if the session exists; rate limited |
 | POST | `/api/analytics/voice-event` | `{event, error_code, lang, confidence}`; rate limited |
 | GET | `/api/analytics/overview` | **admin.** Summary, trend, breakdowns, themes, frequent questions, gaps, voice |
 | GET | `/api/analytics/group?by=` | **admin.** Grouped counts |

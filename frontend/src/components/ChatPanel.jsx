@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { askQuestion, clearSession, reportVoiceEvent } from "../api";
+import { askQuestion, clearSession, reportVoiceEvent, restoreSession } from "../api";
 import { LANGUAGES, useSpeechRecognition, useSpeechSynthesis, voiceSupport } from "../hooks/useSpeech";
 import { domainName } from "../format";
+import {
+  clearConversations, getActiveId, loadConversations, memoryTurns, removeConversation, saveConversation, setActiveId,
+} from "../conversations";
+import HistoryPanel from "./HistoryPanel";
 import Icon from "./Icon";
 import Turn, { answersOf } from "./Turn";
 import TransparencyPanel from "./TransparencyPanel";
@@ -18,11 +22,14 @@ function newSessionId() {
 
 export default function ChatPanel({ domains, documents, onOpenLibrary }) {
   const [question, setQuestion] = useState("");
-  const [domain, setDomain] = useState("");
-  const [turns, setTurns] = useState([]);
+  const [saved] = useState(() => loadConversations().find((c) => c.id === getActiveId()) || null);
+  const [domain, setDomain] = useState(saved?.domain || "");
+  const [turns, setTurns] = useState(saved?.turns || []);
+  const [history, setHistory] = useState(loadConversations);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [pending, setPending] = useState(null);
   const [failure, setFailure] = useState("");
-  const [sessionId, setSessionId] = useState(newSessionId);
+  const [sessionId, setSessionId] = useState(() => saved?.id || newSessionId());
   const [heard, setHeard] = useState(null);
   const [selection, setSelection] = useState(null); // { id, citation, tick }
   const [evidenceOpen, setEvidenceOpen] = useState(false);
@@ -54,8 +61,33 @@ export default function ChatPanel({ domains, documents, onOpenLibrary }) {
     if (pending) pendingRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [pending]);
 
+  // Rebuild the server's memory for a conversation restored from storage
+  async function syncServer(id, list) {
+    if (list.length === 0) return;
+    try {
+      const { restored } = await restoreSession(id, memoryTurns(list));
+      const last = list[list.length - 1];
+      if (restored > 0 && last.result.status === "needs_clarification") {
+        setTurns((now) => now.map((t) => (t.id === last.id ? { ...t, stale: true } : t)));
+      }
+    } catch {
+      // The next question reports any connection problem
+    }
+  }
+
+  useEffect(() => {
+    if (saved) syncServer(saved.id, saved.turns);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    setActiveId(sessionId);
+    if (turns.length === 0) return;
+    saveConversation({ id: sessionId, domain, turns });
+    setHistory(loadConversations());
+  }, [turns, domain, sessionId]);
+
   const lastTurn = turns[turns.length - 1];
-  const awaitingClarification = lastTurn?.result.status === "needs_clarification";
+  const awaitingClarification = lastTurn?.result.status === "needs_clarification" && !lastTurn.stale;
 
   // The evidence column shows the answer the reader picked, otherwise the newest one.
   const allAnswers = turns.flatMap(answersOf);
@@ -96,6 +128,40 @@ export default function ChatPanel({ domains, documents, onOpenLibrary }) {
     } catch {
       // A fresh session id below starts a clean conversation either way.
     }
+    resetChat();
+  }
+
+  function openConversation(conversation) {
+    tts.stop();
+    setSessionId(conversation.id);
+    setTurns(conversation.turns);
+    setDomain(conversation.domain || "");
+    setSelection(null);
+    setEvidenceOpen(false);
+    setHeard(null);
+    setFailure("");
+    setHistoryOpen(false);
+    syncServer(conversation.id, conversation.turns);
+  }
+
+  function deleteConversation(id) {
+    removeConversation(id);
+    setHistory(loadConversations());
+    if (id === sessionId) {
+      clearSession(id).catch(() => {});
+      resetChat();
+    }
+  }
+
+  function clearHistory() {
+    clearConversations();
+    setHistory([]);
+    clearSession(sessionId).catch(() => {});
+    resetChat();
+    setHistoryOpen(false);
+  }
+
+  function resetChat() {
     setSessionId(newSessionId());
     setTurns([]);
     setSelection(null);
@@ -126,6 +192,16 @@ export default function ChatPanel({ domains, documents, onOpenLibrary }) {
                 <Icon name="search" size={16} /> <span>Evidence</span>
               </button>
             )}
+            <div className="history-wrap">
+              <button className="button quiet" aria-label="History" aria-expanded={historyOpen}
+                      onClick={() => setHistoryOpen((open) => !open)}>
+                <Icon name="history" size={16} /> <span>History</span>
+              </button>
+              {historyOpen && (
+                <HistoryPanel conversations={history} activeId={sessionId} onOpen={openConversation}
+                              onDelete={deleteConversation} onClear={clearHistory} onClose={() => setHistoryOpen(false)} />
+              )}
+            </div>
             <button className="button quiet" aria-label="New conversation" onClick={newConversation} disabled={busy}>
               <Icon name="plus" size={16} /> <span>New conversation</span>
             </button>

@@ -91,6 +91,25 @@ def save_turn(session_id, query, resolved_query, answer, status, query_type,
         del turns[:-MAX_TURNS]       # keep only the last MAX_TURNS
 
 
+def restore(session_id, turns):
+    """Rebuild a session from client-held history. Does nothing if the session already has turns."""
+    with _lock:
+        session = _session(session_id)
+        if session["turns"] or not isinstance(turns, list):
+            return 0
+        valid = [t for t in turns if isinstance(t, dict) and str(t.get("query", "")).strip()]
+        for t in valid[-MAX_TURNS:]:
+            text = lambda key, limit: str(t.get(key) or "")[:limit]
+            session["turns"].append({
+                "query": text("query", 1000), "resolved_query": text("resolved_query", 1000) or text("query", 1000),
+                "answer": text("answer", 1500), "status": text("status", 30), "query_type": text("query_type", 30),
+                "documents": [str(d)[:200] for d in (t.get("documents") or [])[:8]],
+                "domain": text("domain", 60) or None,
+                "topics": [str(x)[:100] for x in (t.get("topics") or [])[:6]],
+                "clarification_reply": text("clarification_reply", 1000) or None})
+        return len(session["turns"])
+
+
 def clear(session_id):
     with _lock:
         _sessions.pop(session_id, None)

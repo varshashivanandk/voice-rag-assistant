@@ -11,6 +11,7 @@ An AI-based knowledge retrieval platform. It answers questions from your own doc
 - **Grounded answers.** Answers use only retrieved passages and cite them. If the documents do not contain the answer, the system says so and suggests the closest topics.
 - **Clarification.** Ambiguous, incomplete, context-free and multi-part questions get one targeted follow-up question with options.
 - **Conversation memory.** Follow-ups such as "what about casual leave?" are rewritten into complete questions. Switching domain starts clean.
+- **Chat history.** Conversations are saved in the browser, can be reopened or deleted from the History menu, and survive page reloads and server restarts.
 - **Voice.** Speak a question, review the transcript, and hear the answer (Web Speech API).
 - **Transparency.** An evidence panel shows retrieved passages, relevance scores, citations, rejected matches and agent timings.
 - **Analytics and knowledge gaps.** A dashboard shows usage, answer confidence, common themes, unanswered questions, recurring gaps and voice reliability, with filtering and CSV export.
